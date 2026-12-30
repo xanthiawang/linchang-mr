@@ -1,0 +1,3640 @@
+{
+"水枪": {
+"id": "thing",
+"zh": "水枪",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#66ccff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指，你会飘起来",
+"thought": "水枪用来喷水，让别人飘起来",
+"edible": false
+},
+"手枪": {
+"id": "pistol",
+"zh": "手枪",
+"model": "pistol",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#66ccff",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指发射，打中的会冻住",
+"thought": "手枪用来射击，让其他人停止移动",
+"edible": false
+},
+"冰冻枪": {
+"id": "thing",
+"zh": "冰冻枪",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#66ccff",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指发射，打中的会冻住",
+"thought": "冰冻枪用来射击，让目标冻住",
+"edible": false
+},
+"激光枪": {
+"id": "thing",
+"zh": "激光枪",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#ff0000",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指发射，打中的会冻住",
+"thought": "激光枪用来射击，让目标停止移动",
+"edible": false
+},
+"泡泡枪": {
+"id": "thing",
+"zh": "泡泡枪",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#c0e8ff",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "spin",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指发射，打中的会转圈",
+"thought": "泡泡枪用来发射泡泡，让泡泡飞出去",
+"edible": false
+},
+"弓箭": {
+"id": "thing",
+"zh": "弓箭",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff0000",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 2.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指，你会跳一下",
+"thought": "弓箭用来射出箭，让玩家跳得更高",
+"edible": false
+},
+"大炮": {
+"id": "cannon",
+"zh": "大炮",
+"model": "cannon",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ff0000",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "scare",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指，附近的会吓跑",
+"thought": "大炮用来发射东西，炸开东西",
+"edible": false
+},
+"仙女棒": {
+"id": "thing",
+"zh": "仙女棒",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ffccff",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "dance",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下，附近的会跳舞",
+"thought": "仙女棒用来挥舞，让周围的东西跳舞",
+"edible": false
+},
+"魔法棒": {
+"id": "thing",
+"zh": "魔法棒",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc00",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 2.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下，你会跳一下",
+"thought": "魔法棒用来施法，让玩家跳起来",
+"edible": false
+},
+"宝剑": {
+"id": "thing",
+"zh": "宝剑",
+"model": "",
+"powers": [
+{
+"when": "touch",
+"how": "touch",
+"color": "#66ccff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 0.8,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿它去碰，碰到的会冻住",
+"thought": "宝剑用来砍东西，让其他东西停止移动",
+"edible": false
+},
+"法杖": {
+"id": "thing",
+"zh": "法杖",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff6666",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 2.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下，你会跳一下",
+"thought": "法杖用来施法，让玩家跳起来",
+"edible": false
+},
+"光剑": {
+"id": "thing",
+"zh": "光剑",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#ffffff",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下发射，打中的会冻住",
+"thought": "光剑用来战斗，可以击中别人并让其停止",
+"edible": false
+},
+"锤子": {
+"id": "thing",
+"zh": "锤子",
+"model": "",
+"powers": [
+{
+"when": "touch",
+"how": "touch",
+"color": "#888888",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 0.8,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "grow",
+"amount": 0.5,
+"seconds": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿它去碰，碰到的会变小",
+"thought": "锤子用来敲打东西，让它们变小",
+"edible": false
+},
+"斧头": {
+"id": "thing",
+"zh": "斧头",
+"model": "",
+"powers": [
+{
+"when": "touch",
+"how": "touch",
+"color": "#888888",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 0.8,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "grow",
+"amount": 0.5,
+"seconds": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿它去碰，碰到的会变小",
+"thought": "斧头用来砍东西，让东西变小",
+"edible": false
+},
+"鞭子": {
+"id": "thing",
+"zh": "鞭子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ff6666",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "spin",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下，附近的会转圈",
+"thought": "鞭子用来抽打，让物体转圈",
+"edible": false
+},
+"扇子": {
+"id": "thing",
+"zh": "扇子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下，你会飘起来",
+"thought": "扇子用来扇风，让玩家飘起来",
+"edible": false
+},
+"雨伞": {
+"id": "thing",
+"zh": "雨伞",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "雨伞用来遮雨，但没有特别功能",
+"edible": false
+},
+"扫把": {
+"id": "thing",
+"zh": "扫把",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "扫把用来打扫，但句子说让它做别的事情",
+"edible": false
+},
+"画笔": {
+"id": "thing",
+"zh": "画笔",
+"model": "",
+"powers": [
+{
+"when": "touch",
+"how": "touch",
+"color": "#000000",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 0.8,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "tint",
+"color": "#000000"
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿它去碰，碰到的会变成黑色",
+"thought": "画笔用来画画，让物体变出图案",
+"edible": false
+},
+"球拍": {
+"id": "thing",
+"zh": "球拍",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#ffcc00",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "push",
+"amount": 3.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下发射，打中的会被推开",
+"thought": "球拍用来击打东西，让东西飞出去",
+"edible": false
+},
+"刷子": {
+"id": "thing",
+"zh": "刷子",
+"model": "",
+"powers": [
+{
+"when": "touch",
+"how": "touch",
+"color": "#ffffff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 0.8,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "spin",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿它去碰，碰到的会转圈",
+"thought": "刷子用来刷东西，让东西变干净",
+"edible": false
+},
+"渔网": {
+"id": "thing",
+"zh": "渔网",
+"model": "",
+"powers": [
+{
+"when": "land",
+"how": "burst",
+"color": "#0099ff",
+"range": 0,
+"speed": 0,
+"radius": 1.2,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "pull",
+"amount": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扔出去，落点附近的会被吸过来",
+"thought": "渔网用来捕捉东西，按句子要求应该能抓到东西",
+"edible": false
+},
+"喇叭": {
+"id": "thing",
+"zh": "喇叭",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "dance",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "blow"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "举到嘴边，附近的会跳舞",
+"thought": "喇叭用来发出声音，让其他人跳舞",
+"edible": false
+},
+"小号": {
+"id": "thing",
+"zh": "小号",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9f43",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 0.4,
+"seconds": 5.0
+}
+],
+"start": "blow"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "举到嘴边，你会变小",
+"thought": "小号用来让玩家变小",
+"edible": false
+},
+"笛子": {
+"id": "thing",
+"zh": "笛子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffffff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "blow"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "举到嘴边，你会飘起来",
+"thought": "笛子用来吹出音符，让玩家飘起来",
+"edible": false
+},
+"口琴": {
+"id": "thing",
+"zh": "口琴",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 2.0
+}
+],
+"start": "blow"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "举到嘴边，你会跳一下",
+"thought": "口琴用来吹奏，让玩家跳一下",
+"edible": false
+},
+"哨子": {
+"id": "thing",
+"zh": "哨子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#00ccff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 1.0
+}
+],
+"start": "blow"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "举到嘴边，你会跳一下",
+"thought": "哨子用来吹响，让玩家跳一下",
+"edible": false
+},
+"海螺": {
+"id": "thing",
+"zh": "海螺",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffffff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "blow"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "举到嘴边，你会飘起来",
+"thought": "海螺用来吹，让玩家飘起来",
+"edible": false
+},
+"摇铃": {
+"id": "thing",
+"zh": "摇铃",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "dance",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "shake"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "摇一摇，附近的会跳舞",
+"thought": "摇铃用来摇动，让其他人跳舞",
+"edible": false
+},
+"铃铛": {
+"id": "thing",
+"zh": "铃铛",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ff8ad1",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "dance",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "shake"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "摇一摇，附近的会跳舞",
+"thought": "铃铛用来摇动，发出声音",
+"edible": false
+},
+"沙锤": {
+"id": "thing",
+"zh": "沙锤",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ff8ad1",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "dance",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "shake"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "摇一摇，附近的会跳舞",
+"thought": "沙锤用来摇动，发出声音",
+"edible": false
+},
+"骰子": {
+"id": "thing",
+"zh": "骰子",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "骰子用来掷出随机结果，让玩家获得随机效果",
+"edible": false
+},
+"雪花球": {
+"id": "thing",
+"zh": "雪花球",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#7dc8e8",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "shake"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "摇一摇，附近的会冻住",
+"thought": "雪花球用来制造雪花效果，让周围飘起雪花",
+"edible": false
+},
+"鼓": {
+"id": "thing",
+"zh": "鼓",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff6666",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 2.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下，你会跳一下",
+"thought": "鼓用来敲击，让玩家跳起来",
+"edible": false
+},
+"锣": {
+"id": "thing",
+"zh": "锣",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "dance",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下，附近的会跳舞",
+"thought": "锣用来敲响，让其他人跳舞",
+"edible": false
+},
+"吉他": {
+"id": "thing",
+"zh": "吉他",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "squeeze"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "松开再握紧，你会飘起来",
+"thought": "吉他用来演奏，让玩家飘起来",
+"edible": false
+},
+"小提琴": {
+"id": "thing",
+"zh": "小提琴",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "beam",
+"color": "#ffcc99",
+"range": 6,
+"speed": 0,
+"radius": 0,
+"cooldown": 0.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "dance",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下放出光线，照到的会跳舞",
+"thought": "小提琴用来演奏音乐，让其他人跳舞",
+"edible": false
+},
+"钢琴": {
+"id": "piano",
+"zh": "钢琴",
+"model": "piano",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "钢琴是用来演奏音乐的，没有特殊功能",
+"edible": false
+},
+"奶茶": {
+"id": "milk_tea",
+"zh": "奶茶",
+"model": "milk_tea",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "奶茶通常用来喝，没有特殊功能",
+"edible": true
+},
+"咖啡": {
+"id": "thing",
+"zh": "咖啡",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9f43",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "fast",
+"amount": 2.0,
+"seconds": 10.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会跑得更快",
+"thought": "咖啡通常用来让玩家跑得更快，SENTENCE说来一个咖啡，所以它应该让玩家加速。",
+"edible": true
+},
+"可乐": {
+"id": "thing",
+"zh": "可乐",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "可乐通常用来喝，但没有特别的功能",
+"edible": false
+},
+"果汁": {
+"id": "thing",
+"zh": "果汁",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9f43",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "fast",
+"amount": 2.0,
+"seconds": 8.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会跑得更快",
+"thought": "来一个果汁，让玩家喝后跑得更快",
+"edible": true
+},
+"苹果汁": {
+"id": "thing",
+"zh": "苹果汁",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9f43",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "fast",
+"amount": 2.0,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会跑得更快",
+"thought": "苹果汁用来喝，让玩家跑得更快",
+"edible": true
+},
+"牛奶": {
+"id": "thing",
+"zh": "牛奶",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "牛奶通常没有特殊功能，但根据句子要求，它可能没有额外效果。",
+"edible": true
+},
+"水": {
+"id": "thing",
+"zh": "水",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#66ccff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会飘起来",
+"thought": "水用来喝，让玩家飘起来",
+"edible": true
+},
+"药水": {
+"id": "thing",
+"zh": "药水",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9f43",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 2.0,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变大",
+"thought": "药水用来喝，让玩家变大变小",
+"edible": true
+},
+"汉堡": {
+"id": "thing",
+"zh": "汉堡",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffb26b",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 2.0,
+"seconds": 8.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变大",
+"thought": "来一个汉堡，应该让玩家吃下去，获得某种效果",
+"edible": true
+},
+"饼干": {
+"id": "thing",
+"zh": "饼干",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9f43",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 0.4,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变小",
+"thought": "饼干是用来吃的，让玩家变小",
+"edible": true
+},
+"蛋糕": {
+"id": "thing",
+"zh": "蛋糕",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 0.5,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变小",
+"thought": "蛋糕是用来吃的，让玩家变大变小",
+"edible": true
+},
+"面包": {
+"id": "thing",
+"zh": "面包",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "面包是普通的食物，没有特殊功能",
+"edible": true
+},
+"冰淇淋": {
+"id": "thing",
+"zh": "冰淇淋",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "来一个冰淇淋，应该让玩家感到快乐或有其他效果",
+"edible": true
+},
+"糖果": {
+"id": "thing",
+"zh": "糖果",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "糖果通常用来吃，但SENTENCE没有说明它有什么特殊功能",
+"edible": true
+},
+"巧克力": {
+"id": "thing",
+"zh": "巧克力",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9966",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 0.5,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变小",
+"thought": "巧克力通常用来吃，让玩家变大变小",
+"edible": true
+},
+"苹果": {
+"id": "apple",
+"zh": "苹果",
+"model": "apple",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "苹果就是苹果，没有特殊功能",
+"edible": true
+},
+"棒棒糖": {
+"id": "thing",
+"zh": "棒棒糖",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff69b4",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 0.5,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变小",
+"thought": "来一个棒棒糖，应该让玩家变大或变小",
+"edible": true
+},
+"香蕉": {
+"id": "thing",
+"zh": "香蕉",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "普通的香蕉，没有特殊功能",
+"edible": true
+},
+"西瓜": {
+"id": "thing",
+"zh": "西瓜",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "说要来一个西瓜，但西瓜本身没有特殊功能",
+"edible": true
+},
+"蘑菇": {
+"id": "mushroom",
+"zh": "蘑菇",
+"model": "mushroom",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "蘑菇没有特别的功能，只是普通的蘑菇",
+"edible": true
+},
+"胡萝卜": {
+"id": "thing",
+"zh": "胡萝卜",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "胡萝卜是普通的食物，没有特殊功能",
+"edible": true
+},
+"饺子": {
+"id": "thing",
+"zh": "饺子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff9f43",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 0.5,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变小",
+"thought": "饺子是食物，用来吃，让玩家变大变小",
+"edible": true
+},
+"包子": {
+"id": "thing",
+"zh": "包子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 0.5,
+"seconds": 5.0
+}
+],
+"start": "eat"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "送到嘴边，你会变小",
+"thought": "包子是食物，用来吃，让玩家变大变小",
+"edible": true
+},
+"帽子": {
+"id": "thing",
+"zh": "帽子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#ffd166",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "spawn",
+"model": "chick",
+"count": 1
+}
+],
+"start": "head"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "戴到头上，变出 1 个小鸡",
+"thought": "帽子用来变出东西，让玩家变出兔子",
+"edible": false
+},
+"头盔": {
+"id": "thing",
+"zh": "头盔",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffffff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "head"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "戴到头上，你会飘起来",
+"thought": "头盔用来保护玩家，让玩家飘起来",
+"edible": false
+},
+"皇冠": {
+"id": "thing",
+"zh": "皇冠",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc00",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 2.0,
+"seconds": 5.0
+}
+],
+"start": "head"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "戴到头上，你会变大",
+"thought": "皇冠用来戴上，让玩家变大变小",
+"edible": false
+},
+"眼镜": {
+"id": "thing",
+"zh": "眼镜",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#00ccff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 2.0,
+"seconds": 5.0
+}
+],
+"start": "head"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "戴到头上，你会变大",
+"thought": "眼镜用来让玩家变大变小",
+"edible": false
+},
+"面具": {
+"id": "thing",
+"zh": "面具",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "size",
+"amount": 2.0,
+"seconds": 5.0
+}
+],
+"start": "head"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "戴到头上，你会变大",
+"thought": "面具用来戴在脸上，让玩家变大变小",
+"edible": false
+},
+"耳机": {
+"id": "thing",
+"zh": "耳机",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffffff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "head"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "戴到头上，你会飘起来",
+"thought": "耳机用来听音乐，让玩家飘起来",
+"edible": false
+},
+"披风": {
+"id": "thing",
+"zh": "披风",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffffff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "body"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "贴到胸前，你会飘起来",
+"thought": "披风用来让玩家飘起来",
+"edible": false
+},
+"溜冰鞋": {
+"id": "thing",
+"zh": "溜冰鞋",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#00ccff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "fast",
+"amount": 2.0,
+"seconds": 10.0
+}
+],
+"start": "body"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "贴到胸前，你会跑得更快",
+"thought": "溜冰鞋用来让玩家滑行，让玩家跑得更快",
+"edible": false
+},
+"靴子": {
+"id": "thing",
+"zh": "靴子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff6666",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 5.0
+}
+],
+"start": "body"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "贴到胸前，你会跳一下",
+"thought": "靴子用来穿，让玩家跳得更高",
+"edible": false
+},
+"翅膀": {
+"id": "thing",
+"zh": "翅膀",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "body"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "贴到胸前，你会飘起来",
+"thought": "翅膀用来飞，让玩家飘起来",
+"edible": false
+},
+"背包": {
+"id": "thing",
+"zh": "背包",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "背包用来装东西，没有特别功能",
+"edible": false
+},
+"围巾": {
+"id": "thing",
+"zh": "围巾",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "围巾用来保暖，但没有特别功能",
+"edible": false
+},
+"手电筒": {
+"id": "thing",
+"zh": "手电筒",
+"model": "",
+"powers": [
+{
+"when": "held",
+"how": "light",
+"color": "#fff2cc",
+"range": 3,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.0,
+"seconds": 8,
+"uses": 0,
+"what": [],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿在手里就会发光",
+"thought": "手电筒用来照亮",
+"edible": false
+},
+"台灯": {
+"id": "thing",
+"zh": "台灯",
+"model": "",
+"powers": [
+{
+"when": "held",
+"how": "light",
+"color": "#fff2cc",
+"range": 3,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.0,
+"seconds": 8,
+"uses": 0,
+"what": [],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿在手里就会发光",
+"thought": "台灯用来照亮",
+"edible": false
+},
+"蜡烛": {
+"id": "thing",
+"zh": "蜡烛",
+"model": "",
+"powers": [
+{
+"when": "held",
+"how": "light",
+"color": "#fff2cc",
+"range": 3,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.0,
+"seconds": 8,
+"uses": 0,
+"what": [],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿在手里就会发光",
+"thought": "蜡烛用来照亮",
+"edible": false
+},
+"灯笼": {
+"id": "thing",
+"zh": "灯笼",
+"model": "",
+"powers": [
+{
+"when": "held",
+"how": "light",
+"color": "#fff2cc",
+"range": 3,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.0,
+"seconds": 8,
+"uses": 0,
+"what": [],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿在手里就会发光",
+"thought": "灯笼用来照亮，让周围变亮",
+"edible": false
+},
+"火把": {
+"id": "thing",
+"zh": "火把",
+"model": "",
+"powers": [
+{
+"when": "held",
+"how": "light",
+"color": "#fff2cc",
+"range": 3,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.0,
+"seconds": 8,
+"uses": 0,
+"what": [],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿在手里就会发光",
+"thought": "火把用来照亮，让周围变亮",
+"edible": false
+},
+"相机": {
+"id": "thing",
+"zh": "相机",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "相机用来拍照，但没有特别功能",
+"edible": false
+},
+"遥控器": {
+"id": "thing",
+"zh": "遥控器",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#7dc8e8",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指发射，打中的会冻住",
+"thought": "遥控器用来控制其他东西，让它们动起来",
+"edible": false
+},
+"手机": {
+"id": "thing",
+"zh": "手机",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "手机用来打电话，让玩家打电话",
+"edible": false
+},
+"书": {
+"id": "thing",
+"zh": "书",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "书没有特殊功能，只是普通的书",
+"edible": false
+},
+"魔法书": {
+"id": "thing",
+"zh": "魔法书",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff6666",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 2.0
+}
+],
+"start": "squeeze"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "松开再握紧，你会跳一下",
+"thought": "魔法书用来施放魔法，让玩家跳起来",
+"edible": false
+},
+"地图": {
+"id": "thing",
+"zh": "地图",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "地图用来指引方向，显示位置",
+"edible": false
+},
+"宝石": {
+"id": "gem",
+"zh": "宝石",
+"model": "gem",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "宝石没有特别的功能，只是普通的宝石",
+"edible": false
+},
+"水晶球": {
+"id": "thing",
+"zh": "水晶球",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "水晶球用来实现某种效果，但没有明确说明",
+"edible": false
+},
+"戒指": {
+"id": "thing",
+"zh": "戒指",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "戒指没有特别的功能，只是普通的戒指",
+"edible": false
+},
+"镜子": {
+"id": "thing",
+"zh": "镜子",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "镜子用来照出东西，但没有特别功能",
+"edible": false
+},
+"放大镜": {
+"id": "thing",
+"zh": "放大镜",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "beam",
+"color": "#ffcc00",
+"range": 6,
+"speed": 0,
+"radius": 0,
+"cooldown": 0.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "grow",
+"amount": 2.0,
+"seconds": 5.0
+}
+],
+"start": "swing"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "挥一下放出光线，照到的会变大",
+"thought": "放大镜用来放大东西，让东西变大",
+"edible": false
+},
+"钥匙": {
+"id": "thing",
+"zh": "钥匙",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "钥匙用来打开东西，但没有特别功能",
+"edible": false
+},
+"磁铁": {
+"id": "thing",
+"zh": "磁铁",
+"model": "",
+"powers": [
+{
+"when": "held",
+"how": "burst",
+"color": "#8080ff",
+"range": 0,
+"speed": 0,
+"radius": 1.2,
+"cooldown": 0.4,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "pull",
+"amount": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "拿在手里，附近的会被吸过来",
+"thought": "磁铁用来吸引金属物体",
+"edible": false
+},
+"气球": {
+"id": "balloon",
+"zh": "气球",
+"model": "balloon",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffccff",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "squeeze"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "松开再握紧，你会飘起来",
+"thought": "气球用来漂浮，让人飘起来",
+"edible": false
+},
+"炸弹": {
+"id": "bomb",
+"zh": "炸弹",
+"model": "bomb",
+"powers": [
+{
+"when": "land",
+"how": "burst",
+"color": "#ff0000",
+"range": 0,
+"speed": 0,
+"radius": 1.2,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "scare",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扔出去，落点附近的会吓跑",
+"thought": "炸弹被扔出去后会爆炸，炸飞周围的东西",
+"edible": false
+},
+"烟花": {
+"id": "thing",
+"zh": "烟花",
+"model": "",
+"powers": [
+{
+"when": "land",
+"how": "burst",
+"color": "#ff7b54",
+"range": 0,
+"speed": 0,
+"radius": 1.2,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "scare",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扔出去，落点附近的会吓跑",
+"thought": "烟花是用来爆炸并产生效果的，根据句子应该让它爆炸",
+"edible": false
+},
+"雪球": {
+"id": "thing",
+"zh": "雪球",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "shoot",
+"color": "#ffffff",
+"range": 6,
+"speed": 7,
+"radius": 0,
+"cooldown": 0.35,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "freeze",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": "trigger"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扣食指发射，打中的会冻住",
+"thought": "雪球用来打中别人，让人冻住",
+"edible": false
+},
+"篮球": {
+"id": "thing",
+"zh": "篮球",
+"model": "",
+"powers": [
+{
+"when": "land",
+"how": "burst",
+"color": "#ffcc00",
+"range": 0,
+"speed": 0,
+"radius": 1.2,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "push",
+"amount": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扔出去，落点附近的会被推开",
+"thought": "篮球是用来投掷的，让其他物体动起来",
+"edible": false
+},
+"足球": {
+"id": "thing",
+"zh": "足球",
+"model": "",
+"powers": [
+{
+"when": "land",
+"how": "burst",
+"color": "#ffffff",
+"range": 0,
+"speed": 0,
+"radius": 1.2,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "push",
+"amount": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扔出去，落点附近的会被推开",
+"thought": "足球是用来踢的，让玩家跳起来",
+"edible": false
+},
+"飞盘": {
+"id": "thing",
+"zh": "飞盘",
+"model": "",
+"powers": [
+{
+"when": "land",
+"how": "burst",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 1.2,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "spin",
+"amount": 1.0,
+"seconds": 3.0
+}
+],
+"start": ""
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "扔出去，落点附近的会转圈",
+"thought": "飞盘用来扔出去，让其他人转圈",
+"edible": false
+},
+"皮球": {
+"id": "thing",
+"zh": "皮球",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff6666",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "jump",
+"amount": 3.0,
+"seconds": 2.0
+}
+],
+"start": "squeeze"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "松开再握紧，你会跳一下",
+"thought": "皮球用来扔，让别人跳起来",
+"edible": false
+},
+"种子": {
+"id": "thing",
+"zh": "种子",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#66cc66",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "spawn",
+"model": "tree",
+"count": 1
+}
+],
+"start": "shake"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "摇一摇，变出 1 个松树",
+"thought": "种子用来种出东西，让玩家种出一棵树",
+"edible": false
+},
+"花": {
+"id": "thing",
+"zh": "花",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "花用来装饰，没有特别功能",
+"edible": false
+},
+"椅子": {
+"id": "thing",
+"zh": "椅子",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "句子要求得到一个椅子，椅子通常没有特殊功能",
+"edible": false
+},
+"桌子": {
+"id": "thing",
+"zh": "桌子",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "桌子是普通物品，没有特殊功能",
+"edible": false
+},
+"箱子": {
+"id": "crate",
+"zh": "木箱",
+"model": "crate",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "木箱是普通箱子，没有特殊功能",
+"edible": false
+},
+"花盆": {
+"id": "thing",
+"zh": "花盆",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "花盆用来种花，但没有特别功能",
+"edible": false
+},
+"小鸡": {
+"id": "chick",
+"zh": "小鸡",
+"model": "chick",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "小鸡就是小鸡，没有特殊功能",
+"edible": false
+},
+"小狗": {
+"id": "thing",
+"zh": "小狗",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "说出‘来一个小狗’，应该让小狗出现",
+"edible": false
+},
+"小猫": {
+"id": "thing",
+"zh": "小猫",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "SENTENCE说要来一个小猫，所以这个东西应该是一只小猫",
+"edible": false
+},
+"恐龙": {
+"id": "thing",
+"zh": "恐龙",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#808000",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "spawn",
+"model": "zombie",
+"count": 1
+}
+],
+"start": "shake"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "摇一摇，变出 1 个僵尸",
+"thought": "句子要求出现一个恐龙，所以这个东西应该召唤出一个恐龙",
+"edible": false
+},
+"独角兽": {
+"id": "unicorn",
+"zh": "独角兽",
+"model": "unicorn",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "独角兽本身是模型，没有特殊功能",
+"edible": false
+},
+"机器人": {
+"id": "thing",
+"zh": "机器人",
+"model": "",
+"powers": [],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "",
+"thought": "机器人是用来执行任务或协助玩家的",
+"edible": false
+},
+"飞机": {
+"id": "thing",
+"zh": "飞机",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ffcc99",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 1.0,
+"seconds": 5.0
+}
+],
+"start": "squeeze"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "松开再握紧，你会飘起来",
+"thought": "飞机用来飞行，让玩家飘起来",
+"edible": false
+},
+"火箭": {
+"id": "thing",
+"zh": "火箭",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "me",
+"color": "#ff6600",
+"range": 0,
+"speed": 0,
+"radius": 0,
+"cooldown": 1.5,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "effect",
+"effect": "float",
+"amount": 3.0,
+"seconds": 10.0
+}
+],
+"start": "squeeze"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "松开再握紧，你会飘起来",
+"thought": "火箭用来发射，让玩家飞起来",
+"edible": false
+},
+"汽车": {
+"id": "thing",
+"zh": "汽车",
+"model": "",
+"powers": [
+{
+"when": "use",
+"how": "burst",
+"color": "#000000",
+"range": 0,
+"speed": 0,
+"radius": 2.5,
+"cooldown": 1.0,
+"seconds": 3,
+"uses": 0,
+"what": [
+{
+"op": "turn",
+"model": "buggy"
+}
+],
+"start": "shake"
+}
+],
+"lock": {
+"key": "",
+"inside": {
+"model": "",
+"card": "",
+"count": 1
+}
+},
+"missing": "",
+"tells": "摇一摇，附近的会变成越野车",
+"thought": "汽车用来开，让玩家坐进去移动",
+"edible": false
+}
+}

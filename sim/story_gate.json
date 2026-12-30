@@ -1,0 +1,33 @@
+{
+ "id": "gate", "title": "守门人",
+ "premise": "玩家的房间里有一扇看不见的门，训练假人是守门人。玩家想过门，要么拿够五分，要么靠自己定的规则改变守门人的想法。",
+ "speaker": "dummy_1", "speaker_name": "守门人", "start": "blocked",
+ "beats": [
+  {"id": "blocked", "title": "拦路", "text": "想过这扇门？先拿五分来。", "goal": "拿到五分，或者用规则让守门人改变主意",
+   "next": [{"to": "wary", "conditions": [{"left": "active:guard_weak", "cmp": ">=", "right": 1}]},
+            {"to": "proud", "conditions": [{"left": "active:guard_strong", "cmp": ">=", "right": 1}]},
+            {"to": "tempted", "conditions": [{"left": "active:gifts", "cmp": ">=", "right": 1}]},
+            {"to": "open", "conditions": [{"left": "state:score", "cmp": ">=", "right": 5}]}], "actions": []},
+  {"id": "wary", "title": "戒备", "text": "你定了规矩来对付我。再让我吃三次亏，我就不守了。", "goal": "让对付守门人的规则触发三次，或者撤销规则跟他和解",
+   "next": [{"to": "surrender", "conditions": [{"left": "fired:guard_weak", "cmp": ">=", "right": 3}]},
+            {"to": "truce", "conditions": [{"left": "active:guard_weak", "cmp": "==", "right": 0}]},
+            {"to": "open", "conditions": [{"left": "state:score", "cmp": ">=", "right": 5}]}], "actions": []},
+  {"id": "proud", "title": "膨胀", "text": "你的规矩让我变大了。现在这扇门，谁都别想过。", "goal": "想办法让守门人变弱，或者撤销让他变大的规则",
+   "next": [{"to": "wary", "conditions": [{"left": "active:guard_weak", "cmp": ">=", "right": 1}]},
+            {"to": "truce", "conditions": [{"left": "active:guard_strong", "cmp": "==", "right": 0}]},
+            {"to": "open", "conditions": [{"left": "state:score", "cmp": ">=", "right": 8}]}], "actions": []},
+  {"id": "tempted", "title": "动心", "text": "你的规矩会变出东西？要是房间里能堆满六样，我就当没看见你。", "goal": "让房间里同时有六样道具",
+   "next": [{"to": "bribed", "conditions": [{"left": "alive:", "cmp": ">=", "right": 6}]},
+            {"to": "wary", "conditions": [{"left": "active:guard_weak", "cmp": ">=", "right": 1}]},
+            {"to": "truce", "conditions": [{"left": "active:gifts", "cmp": "==", "right": 0}]},
+            {"to": "open", "conditions": [{"left": "state:score", "cmp": ">=", "right": 5}]}], "actions": []},
+  {"id": "truce", "title": "和解", "text": "规矩你撤了？行，那我们重新谈。五分，老价钱。", "goal": "拿到五分，或者再定一条新规则",
+   "next": [{"to": "wary", "conditions": [{"left": "active:guard_weak", "cmp": ">=", "right": 1}]},
+            {"to": "proud", "conditions": [{"left": "active:guard_strong", "cmp": ">=", "right": 1}]},
+            {"to": "tempted", "conditions": [{"left": "active:gifts", "cmp": ">=", "right": 1}]},
+            {"to": "open", "conditions": [{"left": "state:score", "cmp": ">=", "right": 5}]}], "actions": []},
+  {"id": "open", "title": "结局：开门", "text": "分数够了。说话算话，门开了。", "goal": "", "end": true, "next": [], "actions": [{"op": "spawn", "model": "gem", "count": 1, "at": "front"}]},
+  {"id": "surrender", "title": "结局：认输", "text": "够了够了，我认输。门你自己开吧。", "goal": "", "end": true, "next": [], "actions": [{"op": "effect", "effect": "grow", "target": "dummy_1", "amount": 0.5, "seconds": 20}]},
+  {"id": "bribed", "title": "结局：收买", "text": "东西归我，路归你。快走，趁我还没后悔。", "goal": "", "end": true, "next": [], "actions": [{"op": "remove", "kind": ""}]}
+ ]
+}

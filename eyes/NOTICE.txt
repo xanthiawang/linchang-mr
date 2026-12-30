@@ -1,0 +1,1 @@
+MediaPipe Tasks Vision 0.10.21, HandLandmarker and BlazeFace models by Google, Apache License 2.0, unchanged. https://github.com/google-ai-edge/mediapipe
