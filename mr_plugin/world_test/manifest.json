@@ -1,0 +1,86 @@
+{
+ "limits": {
+  "max_effect_seconds": 60
+ },
+ "effects": [
+  {
+   "id": "jump",
+   "name": "跳一下",
+   "description": "Makes the player jump once. amount is how high, 3 is very high."
+  },
+  {
+   "id": "float",
+   "name": "飘起来",
+   "description": "Lifts the player into the air for seconds, like flying slowly. amount is how high in metres, 1 is usual."
+  },
+  {
+   "id": "fast",
+   "name": "跑得更快",
+   "description": "Multiplies the walking speed of the player by amount for seconds. 2 is twice as fast."
+  },
+  {
+   "id": "size",
+   "name": "变大变小",
+   "description": "Changes how tall the player is by amount for seconds. 2 is a giant, 0.4 is tiny."
+  }
+ ],
+ "target_effects": [
+  {
+   "id": "freeze",
+   "name": "冻住",
+   "description": "Stops it from moving for seconds."
+  },
+  {
+   "id": "grow",
+   "name": "变大变小",
+   "description": "Multiplies its size by amount for seconds. 2 is twice as big, 0.5 is half."
+  },
+  {
+   "id": "spin",
+   "name": "转圈",
+   "description": "Makes it spin round and get dizzy for seconds."
+  },
+  {
+   "id": "sleep",
+   "name": "睡着",
+   "description": "It falls asleep for seconds."
+  },
+  {
+   "id": "dance",
+   "name": "跳舞",
+   "description": "It dances for seconds."
+  },
+  {
+   "id": "scare",
+   "name": "吓跑",
+   "description": "It runs away and stays away for seconds."
+  }
+ ],
+ "game": "MR 模拟房间",
+ "allow_spawn": true,
+ "events": [
+  {
+   "id": "collect",
+   "name": "捡到道具",
+   "description": "The player picks up a prop."
+  },
+  {
+   "id": "spawn",
+   "name": "出现道具",
+   "description": "A prop appears."
+  },
+  {
+   "id": "timer",
+   "name": "时间到",
+   "description": "Time passes."
+  }
+ ],
+ "states": [
+  {
+   "id": "score",
+   "name": "分数",
+   "description": "The player's score.",
+   "changes_on": "collect"
+  }
+ ]
+}

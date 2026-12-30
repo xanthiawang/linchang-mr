@@ -1,0 +1,11 @@
+// Speaking without pinching: a pretend webcam shows gesture pictures, among them a pinch, and a pretend microphone plays three sentences with pauses and room noise.
+// The page has to find out by itself when somebody speaks. local/sim_test/ear.wav is made as described in make_ear.sh. Run: PW_MODULE=<playwright> node .../ear_e2e.cjs
+const { chromium } = require(process.env.PW_MODULE); const path = require('path'); const M = path.resolve(__dirname, '../../local/sim_test');
+(async () => {
+  const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${M}/hands.mjpeg`, `--use-file-for-fake-audio-capture=${M}/ear.wav%noloop`] });
+  const p = await b.newPage({ viewport: { width: 1440, height: 860 } }); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 200))); await p.goto((process.env.SERVICE || 'http://127.0.0.1:8795') + '/sim/'); await p.waitForFunction(() => window.sim && document.querySelector('#status').textContent.startsWith('就绪'));
+  await p.evaluate(() => { window.got = []; const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (String(u).includes('/v1/utterance')) { const d = await r.clone().json(); got.push({ t: Math.round(performance.now() / 100) / 10, text: d.text, op: (d.commands || []).map(c => c.op + (c.about ? ' ' + c.about : '')).join(), say: d.say }); } return r; }; }); await p.click('#hands'); await p.waitForTimeout(58000);
+  const r = await p.evaluate(() => ({ got, spoken: sim.voice.log.map(l => l.text + (l.cut ? ' [cut]' : '')), talks: sim.handLog.filter(e => /^talk/.test(e.type)).length, rules: sim.engine.rules.length })); console.log(JSON.stringify(r, null, 1));
+  const ok = [['the robot introduces itself', /我是小临/.test(r.spoken[0] || '')], ['three sentences were heard, and nothing else', r.got.length === 3], ['the pistol was made', r.got.some(g => g.op.includes('spawn') && /枪/.test(g.text))], ['the robot says what it is for', r.got.some(g => g.op === 'help robot')], ['the rule was added', r.rules === 1], ['a pinch starts nothing', r.talks === 0], ['no page errors', !errs.length]];
+  for (const [n, v] of ok) console.log(v ? 'PASS' : 'FAIL', n); await b.close(); process.exit(ok.every(x => x[1]) ? 0 : 1);
+})();

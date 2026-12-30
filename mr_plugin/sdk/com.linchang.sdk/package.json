@@ -1,0 +1,10 @@
+{
+  "name": "com.linchang.sdk",
+  "version": "0.8.1",
+  "displayName": "Linchang Voice Props SDK",
+  "description": "Lets players create props and trigger effects in your game by voice. The game declares which effects it opens; the Linchang AI service turns speech into commands that use only those.",
+  "unity": "2022.3",
+  "author": { "name": "Zixin Wang" },
+  "samples": [ { "displayName": "Get Started game integration", "description": "How Unity's Get Started collect game opens speed, jump, gravity and size.", "path": "Samples~/GetStarted" },
+               { "displayName": "PICO room and pointing", "description": "Passthrough, room surfaces from Scene Capture, and hold-trigger-to-talk on a PICO headset. Needs PICO Unity Integration SDK 3.4.0 or later.", "path": "Samples~/Pico" } ]
+}

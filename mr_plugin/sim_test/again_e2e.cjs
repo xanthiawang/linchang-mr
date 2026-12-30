@@ -1,0 +1,27 @@
+// Playing a finished story again, the voices, and the figures that stand for a character, in the real simulator page. With --make a story is made by the
+// language model first and then played again; without it the kept worlds are put in as if they had been made. Run: PW_MODULE=<playwright> node .../again_e2e.cjs [--make]
+const { chromium } = require(process.env.PW_MODULE); const path = require('path'), fs = require('fs'); const M = path.resolve(__dirname, '../../local/sim_test'); const URL_ = process.env.SERVICE || 'http://127.0.0.1:8795';
+const kept = JSON.parse(fs.readFileSync(__dirname + '/../world_test/kept_kinds.json'));
+(async () => {
+  const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }); const checks = []; const ok = (n, v, more = '') => { checks.push(!!v); console.log(v ? 'PASS' : 'FAIL', n, more); };
+  const p = await b.newPage({ viewport: { width: 1280, height: 780 } }); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 300))); await p.goto(URL_ + '/sim/'); await p.waitForFunction(() => window.sim && document.querySelector('#status').textContent.startsWith('就绪'));
+  const until = (f, a, ms = 12000) => p.waitForFunction(f, a, { timeout: ms, polling: 60 }).then(() => true, () => false); const type = async t => { await p.fill('#text', t); await p.press('#text', 'Enter'); };
+  await p.mouse.click(640, 600); await p.waitForTimeout(300);
+  // ---------- figures ----------
+  const looks = []; for (const w of kept) { await p.evaluate(w => { sim.voice.on = false; sim.enterWorld(w); sim.eye.set(.75, 1.25, 1.75); sim.look(0, -.32); }, w); await p.waitForTimeout(500); looks.push(await p.evaluate(() => [sim.world().speaker.shape, sim.actor.children.length && sim.actor.children[0].children.length, sim.dummy.material.visible])); await p.screenshot({ path: `${M}/figure_${w.kind}.png`, clip: { x: 340, y: 150, width: 600, height: 460 } }); }
+  ok('every character has a figure of its own at once', looks.every(l => l[1] > 5 && !l[2]) && new Set(looks.map(l => l[0])).size === kept.length, looks.map(l => l[0]).join()); await p.evaluate(() => { sim.voice.on = true; });
+  // ---------- voices ----------
+  await p.evaluate(w => { sim.voice.log.length = 0; sim.enterWorld(w); }, kept.find(w => w.kind === 'guard')); ok('the character says its first line aloud', await until(() => sim.voice.speaking === 'character', null, 8000), JSON.stringify(await p.evaluate(() => sim.voice.log[0])));
+  await p.evaluate(() => { sim.bot.host.say('我也来帮忙。'); }); await p.waitForTimeout(500); ok('the companion waits until the character has finished', await p.evaluate(() => sim.voice.speaking === 'character')); ok('then it speaks, in another voice', await until(() => sim.voice.speaking === 'companion', null, 12000));
+  await p.evaluate(() => sim.bot.host.say('这一句很长很长，说到一半玩家就开始说话了，所以它应该马上停下来。')); await until(() => sim.voice.speaking === 'companion' && sim.voice.log.length > 2 && sim.voice.log.at(-1).started, null, 9000); await p.keyboard.down('Space'); await p.waitForTimeout(250); const quiet = await p.evaluate(() => { sim.bot.host.say('现在不该出声'); return !sim.voice.speaking && sim.voice.held; }); await p.waitForTimeout(500);
+  ok('nobody speaks while the player does', quiet && await p.evaluate(() => !sim.voice.speaking && sim.voice.log.at(-1).cut)); await p.keyboard.up('Space'); await p.waitForTimeout(300); ok('and after that they may again', await p.evaluate(() => !sim.voice.held));
+  await p.click('#voice'); const off = await p.evaluate(() => { const n = sim.voice.log.length; sim.bot.host.say('关掉以后没有声音'); return sim.voice.log.length === n && document.querySelector('#voice').textContent; }); ok('the button turns the voices off', off === '声音关着', off); await p.click('#voice');
+  // ---------- again ----------
+  if (process.argv.includes('--make')) {
+    await p.evaluate(() => sim.leaveWorld()); await type('送小狐狸回家'); const made = await until(() => sim.world() && sim.world().id, null, 90000); const first = await p.evaluate(() => sim.world() && [sim.world().id, sim.world().title, sim.world().kind]); ok('a new story is made and kept', made && first, String(first)); await p.waitForTimeout(800);
+    ok('it is in the list of played stories', await until(t => document.querySelector('#told button')?.textContent === t, first[1], 4000)); await type('结束故事'); await until(() => !sim.world()); let t = Date.now(); await type('再玩一次上次的故事'); ok('再玩一次上次的故事 starts it at once', await until(i => sim.world()?.id === i, first[0], 9000), `${Date.now() - t} ms`);
+    const tool = await p.evaluate(() => sim.byRole('tool').id); await p.evaluate(id => sim.mouseTake(id), tool); await p.waitForTimeout(300); await type('再来一次'); ok('再来一次 in a story starts that story from the beginning', await until(() => sim.story().beat.id === 'meet' && !sim.held.size && sim.world(), null, 9000));
+    await type('结束故事'); await until(() => !sim.world()); t = Date.now(); await p.click('#told button'); ok('the button in the list does the same', await until(i => sim.world()?.id === i, first[0], 9000), `${Date.now() - t} ms`); await p.screenshot({ path: `${M}/again.png` });
+  }
+  ok('no errors in the page', !errs.length, errs.join(' | ')); console.log(`${checks.filter(Boolean).length} of ${checks.length}`); await b.close(); process.exit(checks.every(Boolean) ? 0 : 1);
+})();

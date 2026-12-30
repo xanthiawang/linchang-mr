@@ -1,0 +1,1349 @@
+{
+ "scenarios": [
+  {
+   "name": "an order that needs no thought starts at once",
+   "seconds": 12,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_1",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": [
+    "cube_1 surface:sofa_1",
+    "rounds 1"
+   ]
+  },
+  {
+   "name": "thinks, then carries two things",
+   "seconds": 25,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红的和蓝的放到沙发上"
+    ],
+    [
+     2,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "好。",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_1",
+        "at": "surface:sofa_1"
+       },
+       {
+        "do": "carry",
+        "thing": "cube_2",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "think order",
+    "says 好。",
+    "took cube_1",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "took cube_2",
+    "put cube_2 surface:sofa_1",
+    "done carry cube_2 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": [
+    "cube_1 surface:sofa_1",
+    "cube_2 surface:sofa_1",
+    "rounds 1"
+   ]
+  },
+  {
+   "name": "a new plan that begins with the same step does not break it off",
+   "seconds": 14,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     2.6,
+     "hear",
+     "蓝的也要"
+    ],
+    [
+     4,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_1",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_1",
+    "think order",
+    "goes on with the same step",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": []
+  },
+  {
+   "name": "an answer to an older order is dropped",
+   "seconds": 14,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上"
+    ],
+    [
+     0.5,
+     "hear",
+     "不对，把蓝色方块放到沙发上"
+    ],
+    [
+     1,
+     "answer",
+     1,
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_1",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ],
+    [
+     2,
+     "answer",
+     2,
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_2",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "think order",
+    "think order",
+    "late answer dropped",
+    "took cube_2",
+    "put cube_2 surface:sofa_1",
+    "done carry cube_2 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": [
+    "cube_1 surface:table_1",
+    "cube_2 surface:sofa_1"
+   ]
+  },
+  {
+   "name": "the player reaches for the same cube: it yields, and goes on when the hand is gone",
+   "seconds": 16,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     1,
+     "reach",
+     "cube_1",
+     true
+    ],
+    [
+     4,
+     "reach",
+     "cube_1",
+     false
+    ]
+   ],
+   "expect": [
+    "fast",
+    "says 你来。",
+    "yields cube_1",
+    "took cube_1",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": []
+  },
+  {
+   "name": "the player takes the cube: that one is theirs, the rest goes on",
+   "seconds": 18,
+   "steps": [
+    [
+     0,
+     "hear",
+     "都放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      },
+      {
+       "do": "carry",
+       "thing": "cube_2",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     1,
+     "reach",
+     "cube_1",
+     true
+    ],
+    [
+     1.5,
+     "takes",
+     "cube_1"
+    ]
+   ],
+   "expect": [
+    "fast",
+    "says 你来。",
+    "yields cube_1",
+    "player_has carry cube_1 surface:sofa_1",
+    "took cube_2",
+    "put cube_2 surface:sofa_1",
+    "done carry cube_2 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": [
+    "cube_1 player",
+    "cube_2 surface:sofa_1"
+   ]
+  },
+  {
+   "name": "hands it over",
+   "seconds": 14,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块给我",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "player"
+      }
+     ]
+    ],
+    [
+     8,
+     "takes",
+     "cube_1"
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_1",
+    "says 给你。",
+    "offers cube_1",
+    "player took cube_1",
+    "done carry cube_1 player",
+    "finished",
+    "says 拿好。"
+   ],
+   "end": [
+    "cube_1 player",
+    "holding -"
+   ]
+  },
+  {
+   "name": "nobody takes what it offers: it puts it down",
+   "seconds": 22,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块给我",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "player"
+      }
+     ]
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_1",
+    "says 给你。",
+    "offers cube_1",
+    "sets down cube_1",
+    "done carry cube_1 player",
+    "finished",
+    "says 拿好。"
+   ],
+   "end": [
+    "holding -"
+   ]
+  },
+  {
+   "name": "a plan with one impossible step is refused whole, three times",
+   "seconds": 6,
+   "steps": [
+    [
+     0,
+     "hear",
+     "放好",
+     null
+    ],
+    [
+     1,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_1",
+        "at": "surface:sofa_1"
+       },
+       {
+        "do": "carry",
+        "thing": "cube_9",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ],
+    [
+     2,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_9",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ],
+    [
+     3,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_9",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "think order",
+    "plan refused",
+    "think order",
+    "plan refused",
+    "think order",
+    "plan refused",
+    "gives up",
+    "says 我没弄明白，你换个说法。"
+   ],
+   "end": [
+    "cube_1 surface:table_1",
+    "recent 0",
+    "rounds 0"
+   ]
+  },
+  {
+   "name": "the cube disappears on the way: it thinks again",
+   "seconds": 10,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     0.5,
+     "remove",
+     "cube_1"
+    ],
+    [
+     2,
+     "answer",
+     "last",
+     {
+      "kind": "cannot",
+      "thought": "红色方块没了",
+      "say": "红色方块不见了。",
+      "steps": []
+     }
+    ]
+   ],
+   "expect": [
+    "fast",
+    "gone carry cube_1 surface:sofa_1",
+    "think step_failed",
+    "says 红色方块不见了。",
+    "cannot"
+   ],
+   "end": []
+  },
+  {
+   "name": "looks again while the order is not fulfilled",
+   "seconds": 20,
+   "steps": [
+    [
+     0,
+     "prop",
+     "p1",
+     0.4
+    ],
+    [
+     0,
+     "hear",
+     "帮我捡两个苹果"
+    ],
+    [
+     1,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "collect",
+        "thing": "p1"
+       }
+      ],
+      "more": true
+     }
+    ],
+    [
+     4,
+     "prop",
+     "p2",
+     -0.6
+    ],
+    [
+     6,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "collect",
+        "thing": "p2"
+       }
+      ],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "think order",
+    "done collect p1",
+    "think look_again",
+    "done collect p2",
+    "finished",
+    "says 捡到了。"
+   ],
+   "end": [
+    "rounds 2"
+   ]
+  },
+  {
+   "name": "nothing left to do ends the order",
+   "seconds": 6,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到桌子上"
+    ],
+    [
+     1,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "已经在桌子上了。",
+      "steps": [],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "think order",
+    "says 已经在桌子上了。",
+    "finished"
+   ],
+   "end": []
+  },
+  {
+   "name": "it walks around the table and never through it",
+   "seconds": 14,
+   "steps": [
+    [
+     0,
+     "player",
+     0.6,
+     -1.6
+    ],
+    [
+     0,
+     "hear",
+     "过来",
+     [
+      {
+       "do": "go",
+       "at": "player"
+      }
+     ]
+    ]
+   ],
+   "expect": [
+    "fast",
+    "done go player",
+    "finished",
+    "says 到了。"
+   ],
+   "end": []
+  },
+  {
+   "name": "a new order while its hand is full: it puts that down first",
+   "seconds": 22,
+   "steps": [
+    [
+     0,
+     "hear",
+     "拿着红色方块",
+     [
+      {
+       "do": "hold",
+       "thing": "cube_1"
+      }
+     ]
+    ],
+    [
+     6,
+     "hear",
+     "把黄色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_3",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_1",
+    "done hold cube_1",
+    "finished",
+    "says 拿着呢。",
+    "fast",
+    "sets down cube_1",
+    "took cube_3",
+    "put cube_3 surface:sofa_1",
+    "done carry cube_3 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": [
+    "cube_1 surface:floor_1",
+    "cube_3 surface:sofa_1"
+   ]
+  },
+  {
+   "name": "small talk does not end the work",
+   "seconds": 14,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     1,
+     "hear",
+     "你累不累"
+    ],
+    [
+     2.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "玩家在关心我",
+      "say": "不累。",
+      "steps": []
+     }
+    ]
+   ],
+   "expect": [
+    "fast",
+    "think order",
+    "says 不累。",
+    "chat, work goes on",
+    "took cube_1",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": []
+  },
+  {
+   "name": "stop: it stops with the cube in its hand, then hands it over",
+   "seconds": 16,
+   "steps": [
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     2.6,
+     "stop"
+    ],
+    [
+     5,
+     "hear",
+     "给我",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "player"
+      }
+     ]
+    ],
+    [
+     10,
+     "takes",
+     "cube_1"
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_1",
+    "says 好，停了。",
+    "stopped",
+    "fast",
+    "says 给你。",
+    "offers cube_1",
+    "player took cube_1",
+    "done carry cube_1 player",
+    "finished",
+    "says 拿好。"
+   ],
+   "end": []
+  },
+  {
+   "name": "a frozen cube is waited for",
+   "seconds": 16,
+   "steps": [
+    [
+     0,
+     "freeze",
+     "cube_1",
+     true
+    ],
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     3,
+     "freeze",
+     "cube_1",
+     false
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_1",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": []
+  },
+  {
+   "name": "no answer for 25 seconds counts as a refused plan",
+   "seconds": 32,
+   "steps": [
+    [
+     0,
+     "hear",
+     "放好"
+    ],
+    [
+     27,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_3",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "think order",
+    "plan refused",
+    "think order",
+    "says 我想想。",
+    "took cube_3",
+    "put cube_3 surface:sofa_1",
+    "done carry cube_3 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": []
+  },
+  {
+   "name": "the player stands in the way: it asks for room, waits, and goes on",
+   "seconds": 16,
+   "steps": [
+    [
+     0,
+     "player",
+     0.45,
+     -0.42
+    ],
+    [
+     0,
+     "hear",
+     "把红色方块放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     5,
+     "player",
+     0,
+     2.2
+    ]
+   ],
+   "expect": [
+    "fast",
+    "says 借过一下。",
+    "waits for room",
+    "took cube_1",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": []
+  },
+  {
+   "name": "it follows the player",
+   "seconds": 12,
+   "steps": [
+    [
+     0,
+     "hear",
+     "跟着我",
+     [
+      {
+       "do": "follow"
+      }
+     ]
+    ],
+    [
+     0,
+     "player",
+     1.4,
+     0.4
+    ],
+    [
+     5,
+     "player",
+     -1.4,
+     0.4
+    ]
+   ],
+   "expect": [
+    "fast"
+   ],
+   "end": []
+  },
+  {
+   "name": "stacks one cube on another",
+   "seconds": 12,
+   "steps": [
+    [
+     0,
+     "hear",
+     "叠起来",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_3",
+       "at": "on:cube_1"
+      }
+     ]
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_3",
+    "put cube_3 on:cube_1",
+    "done carry cube_3 on:cube_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": [
+    "cube_3 on:cube_1 0.45 0.96 -0.80"
+   ]
+  },
+  {
+   "name": "fifteen thoughts are kept, older ones go",
+   "seconds": 20,
+   "steps": [
+    [
+     0,
+     "hear",
+     "第0句"
+    ],
+    [
+     0.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法0",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     1,
+     "hear",
+     "第1句"
+    ],
+    [
+     1.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法1",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     2,
+     "hear",
+     "第2句"
+    ],
+    [
+     2.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法2",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     3,
+     "hear",
+     "第3句"
+    ],
+    [
+     3.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法3",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     4,
+     "hear",
+     "第4句"
+    ],
+    [
+     4.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法4",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     5,
+     "hear",
+     "第5句"
+    ],
+    [
+     5.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法5",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     6,
+     "hear",
+     "第6句"
+    ],
+    [
+     6.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法6",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     7,
+     "hear",
+     "第7句"
+    ],
+    [
+     7.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法7",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     8,
+     "hear",
+     "第8句"
+    ],
+    [
+     8.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法8",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     9,
+     "hear",
+     "第9句"
+    ],
+    [
+     9.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法9",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     10,
+     "hear",
+     "第10句"
+    ],
+    [
+     10.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法10",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     11,
+     "hear",
+     "第11句"
+    ],
+    [
+     11.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法11",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     12,
+     "hear",
+     "第12句"
+    ],
+    [
+     12.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法12",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     13,
+     "hear",
+     "第13句"
+    ],
+    [
+     13.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法13",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     14,
+     "hear",
+     "第14句"
+    ],
+    [
+     14.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法14",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     15,
+     "hear",
+     "第15句"
+    ],
+    [
+     15.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法15",
+      "say": "嗯。",
+      "steps": []
+     }
+    ],
+    [
+     16,
+     "hear",
+     "第16句"
+    ],
+    [
+     16.5,
+     "answer",
+     "last",
+     {
+      "kind": "chat",
+      "thought": "想法16",
+      "say": "嗯。",
+      "steps": []
+     }
+    ]
+   ],
+   "expect": [
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat",
+    "think order",
+    "says 嗯。",
+    "chat"
+   ],
+   "end": [
+    "rounds 15",
+    "recent 0"
+   ]
+  },
+  {
+   "name": "the player moves a thing back after it was placed: it notices at the end",
+   "seconds": 26,
+   "steps": [
+    [
+     0,
+     "hear",
+     "都放到沙发上",
+     [
+      {
+       "do": "carry",
+       "thing": "cube_3",
+       "at": "surface:sofa_1"
+      },
+      {
+       "do": "carry",
+       "thing": "cube_1",
+       "at": "surface:sofa_1"
+      }
+     ]
+    ],
+    [
+     3.5,
+     "takes",
+     "cube_3"
+    ],
+    [
+     4,
+     "drops",
+     "cube_3",
+     1.0
+    ],
+    [
+     9,
+     "answer",
+     "last",
+     {
+      "kind": "do",
+      "thought": "想好了",
+      "say": "",
+      "steps": [
+       {
+        "do": "carry",
+        "thing": "cube_3",
+        "at": "surface:sofa_1"
+       }
+      ],
+      "more": false
+     }
+    ]
+   ],
+   "expect": [
+    "fast",
+    "took cube_3",
+    "put cube_3 surface:sofa_1",
+    "done carry cube_3 surface:sofa_1",
+    "took cube_1",
+    "put cube_1 surface:sofa_1",
+    "done carry cube_1 surface:sofa_1",
+    "think not_there",
+    "took cube_3",
+    "put cube_3 surface:sofa_1",
+    "done carry cube_3 surface:sofa_1",
+    "finished",
+    "says 放好了。"
+   ],
+   "end": [
+    "cube_3 surface:sofa_1"
+   ]
+  }
+ ]
+}

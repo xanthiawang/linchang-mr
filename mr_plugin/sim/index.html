@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>临场 MR 模拟房间</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#15161a;color:#e9e9ee;font:14px/1.5 -apple-system,"PingFang SC",sans-serif;overflow:hidden}
+#view{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:16px;top:16px;width:340px;background:rgba(21,22,26,.86);border:1px solid #33353d;border-radius:10px;padding:12px 14px}
+#hud h1{font-size:15px;margin:0 0 6px}
+#hud p{margin:4px 0;color:#b9bac4}#hud summary{cursor:pointer;color:#8fe3ff;margin:4px 0}
+#point{color:#ffd166;font-weight:600}
+#bar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;width:min(720px,92vw)}
+#text{flex:1;padding:11px 14px;border-radius:9px;border:1px solid #454752;background:#1e2026;color:#fff;font-size:15px}
+button{padding:0 16px;border-radius:9px;border:1px solid #454752;background:#2a2d36;color:#fff;font-size:14px;cursor:pointer}
+button.on{background:#e86878;border-color:#e86878}
+#log{position:absolute;right:16px;top:16px;width:360px;max-height:70vh;overflow:auto;background:rgba(21,22,26,.86);border:1px solid #33353d;border-radius:10px;padding:10px 12px}
+#log div{border-bottom:1px solid #2b2d35;padding:6px 0;word-break:break-all}
+#told button{padding:4px 12px;margin:4px 6px 0 0;font-size:13px}.inworld #log{max-height:19vh}
+#log .say{color:#9be29b}#log .err{color:#ff9a9a}#log code{color:#9fb7ff;font-size:12px}
+kbd{background:#2a2d36;border:1px solid #454752;border-radius:4px;padding:0 5px}
+#rules{position:absolute;left:16px;bottom:84px;width:340px;max-height:34vh;overflow:auto;background:rgba(21,22,26,.86);border:1px solid #33353d;border-radius:10px;padding:10px 14px}
+#rules div{padding:4px 0;border-top:1px solid #2b2d35;margin-top:4px;color:#d8d9e2}#rules .off{color:#7d7f8c}#rules .wait{color:#ffd166}
+#log .rule{color:#ffd166}#log .bot{color:#8fe3ff}
+#speech{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:300px;background:#fff8e1;color:#111;border:1.5px solid #111;border-radius:18px;padding:9px 16px;font-size:17px;line-height:1.45;pointer-events:none}
+#inhand{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:rgba(21,22,26,.9);border:1px solid #33353d;border-radius:20px;padding:7px 18px;color:#e9e9ee;white-space:nowrap}#worldname{color:#ffd166}#task{position:absolute;left:50%;top:132px;transform:translateX(-50%);background:#fdde03;color:#111;font-weight:600;border:1.5px solid #111;border-radius:20px;padding:6px 18px}#clues{position:absolute;left:16px;top:300px;width:300px;background:#fff8e1;color:#111;border:1.5px solid #111;border-radius:12px;padding:8px 14px;line-height:1.6}
+#bubble{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:250px;background:#fff;color:#111;border-radius:16px;padding:7px 14px;font-size:15px;pointer-events:none}
+#story{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(460px,34vw);background:rgba(21,22,26,.9);border:1px solid #33353d;border-radius:10px;padding:10px 16px;text-align:center}
+#story b{color:#ffd166}#story .line{font-size:17px;margin:4px 0}#story .goal{color:#b9bac4}
+#cam{position:absolute;right:16px;bottom:84px;width:300px;background:rgba(21,22,26,.86);border:1px solid #33353d;border-radius:10px;padding:8px}
+#cam video,#cam canvas{width:300px;display:block;border-radius:6px;transform:scaleX(-1)}#cam canvas{position:absolute;left:8px;top:8px}
+#cam p{margin:6px 2px 0;color:#ffd166}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="hud"><h1>临场 MR 模拟房间　<span id="worldname"></span></h1>
+<p>正在指着 <span id="point">无</span></p>
+<p>试试「讲一个海盗的故事」「帮小熊守住蜂蜜」「来一把冰冻枪」「小临，把方块都放到沙发上」「每次我拍手就来一个星星」。</p>
+<p><kbd>F</kbd> 拿起和使用　<kbd>G</kbd> 放下或交给对方　<kbd>T</kbd> 扔　<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走动</p>
+<p><button id="sample" style="padding:6px 14px">进入做好的海盗世界</button></p>
+<p id="told" hidden></p>
+<details><summary>全部操作</summary>
+<p>故事约半分钟做好，有角色、剧情、有功能的道具和窗外的画面。「结束故事」回到原来的房间，「再玩一次上次的故事」马上重来，「撤销」去掉最新的规则。</p>
+<p>点一下东西锁定它，点一下桌面、地板或墙锁定位置，再打字。<kbd>Esc</kbd> 取消锁定。按住 <kbd>空格</kbd> 说话时，以指得最久的东西为准。右键拖动或方向键转头，按住 <kbd>C</kbd> 蹲下，<kbd>E</kbd> 捡起道具或碰一下角色。</p>
+<p>点「用手势」打开摄像头。张开手盖住东西，出现黄圈时握拳就拿起，远处的也会飞过来。拿到后一直在手里，甩出去松手是不要了，张开手停在桌子前是放下，停在角色身上是交给它。枪扣食指，铃铛摇一摇，魔法棒挥一下，喇叭举到嘴边，帽子举到头上，手盖住谁就对准谁。直接说话就行，说完停一下它就会回答。卡住了就说「我拿不到」「这个怎么用」「现在要干什么」。大拇指朝上是同意，朝下是不要。</p>
+<p>白色的小机器人叫小临，听得懂话，也会动手。你伸手去拿同一个东西时，它会让给你。</p></details>
+<p id="status">正在连接服务</p></div>
+<div id="cam" hidden><video id="video" muted playsinline></video><canvas id="bones"></canvas><p id="handinfo">没有看到手</p></div>
+<div id="log"></div>
+<div id="story"></div>
+<div id="rules"></div>
+<div id="inhand" hidden></div>
+<div id="task" hidden></div>
+<div id="clues" hidden></div>
+<div id="bar"><input id="text" placeholder="输入一句话，回车发送" autocomplete="off"><button id="talk">按住说话</button><button id="hands">用手势</button><button id="voice">声音开着</button></div>
+<script type="importmap">{"imports":{"three":"/sim/three/build/three.module.js","three/addons/":"/sim/three/examples/jsm/"}}</script>
+<script type="module" src="/sim/sim.js"></script>
+</body></html>

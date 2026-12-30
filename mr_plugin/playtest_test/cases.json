@@ -1,0 +1,231 @@
+{
+ "rules": {
+  "freeze": {
+   "id": "r1",
+   "name": "苹果冻人",
+   "when": {
+    "event": "collect",
+    "kind": "apple"
+   },
+   "conditions": [],
+   "actions": [
+    {
+     "op": "effect",
+     "effect": "freeze",
+     "target": "dummy_1",
+     "amount": 1,
+     "seconds": 3
+    }
+   ]
+  },
+  "sweep": {
+   "id": "r2",
+   "name": "两秒清空",
+   "when": {
+    "event": "timer",
+    "kind": "",
+    "seconds": 2,
+    "repeat": true
+   },
+   "conditions": [],
+   "actions": [
+    {
+     "op": "remove",
+     "kind": ""
+    }
+   ]
+  },
+  "noapple": {
+   "id": "r3",
+   "name": "苹果消失",
+   "when": {
+    "event": "spawn",
+    "kind": "apple"
+   },
+   "conditions": [],
+   "actions": [
+    {
+     "op": "remove",
+     "kind": "apple"
+    }
+   ]
+  },
+  "never": {
+   "id": "r4",
+   "name": "百分奖励",
+   "when": {
+    "event": "collect",
+    "kind": ""
+   },
+   "conditions": [
+    {
+     "left": "state:score",
+     "cmp": ">",
+     "right": 100
+    }
+   ],
+   "actions": [
+    {
+     "op": "spawn",
+     "model": "star",
+     "count": 1
+    }
+   ]
+  },
+  "flood": {
+   "id": "r5",
+   "name": "星星雨",
+   "when": {
+    "event": "timer",
+    "kind": "",
+    "seconds": 2,
+    "repeat": true
+   },
+   "conditions": [],
+   "actions": [
+    {
+     "op": "spawn",
+     "model": "star",
+     "count": 10
+    }
+   ]
+  },
+  "grow": {
+   "id": "r6",
+   "name": "拍手变大",
+   "when": {
+    "event": "gesture_clap",
+    "kind": ""
+   },
+   "conditions": [],
+   "actions": [
+    {
+     "op": "effect",
+     "effect": "grow",
+     "target": "dummy_1",
+     "amount": 2,
+     "seconds": 8
+    }
+   ]
+  },
+  "coin": {
+   "id": "r7",
+   "name": "金币雨",
+   "when": {
+    "event": "timer",
+    "kind": "",
+    "seconds": 5,
+    "repeat": true
+   },
+   "conditions": [],
+   "actions": [
+    {
+     "op": "spawn",
+     "model": "coin",
+     "count": 1
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "no rules: five points by asking for things",
+   "rules": [],
+   "ok": true,
+   "has": "能玩到结局"
+  },
+  {
+   "name": "everything is swept away every two seconds: nobody can finish",
+   "rules": [
+    "sweep"
+   ],
+   "ok": false,
+   "has": "玩不到结局"
+  },
+  {
+   "name": "apples freeze the guard: he gives up after three",
+   "rules": [
+    "freeze"
+   ],
+   "ok": true,
+   "has": "能玩到结局",
+   "end": "surrender"
+  },
+  {
+   "name": "apples vanish, other things can still be picked up",
+   "rules": [
+    "noapple"
+   ],
+   "ok": true,
+   "has": "能玩到结局"
+  },
+  {
+   "name": "a rule that asks for a hundred points never fires",
+   "rules": [
+    "never"
+   ],
+   "ok": true,
+   "has": "一直没触发过"
+  },
+  {
+   "name": "ten stars every two seconds buy the guard at once",
+   "rules": [
+    "flood"
+   ],
+   "ok": true,
+   "has": "太容易"
+  },
+  {
+   "name": "clapping makes the guard bigger: eight points are needed",
+   "rules": [
+    "grow"
+   ],
+   "ok": true,
+   "has": "能玩到结局"
+  },
+  {
+   "name": "coins come by themselves: even a silent player finishes",
+   "rules": [
+    "coin"
+   ],
+   "ok": true,
+   "has": "能玩到结局",
+   "quiet": true
+  },
+  {
+   "name": "in the middle of the story, with three points and two apples lying there",
+   "rules": [
+    "grow"
+   ],
+   "beat": "proud",
+   "score": 3,
+   "props": [
+    "apple",
+    "apple"
+   ],
+   "ok": true,
+   "has": "能玩到结局"
+  },
+  {
+   "name": "swept away, but with four points only one is missing and a star lies there",
+   "rules": [
+    "sweep"
+   ],
+   "score": 4,
+   "props": [
+    "star"
+   ],
+   "ok": false,
+   "has": "玩不到结局"
+  },
+  {
+   "name": "the same stars when the guard cannot be bought fill the room",
+   "rules": [
+    "flood"
+   ],
+   "beat": "proud",
+   "ok": true,
+   "has": "堆满"
+  }
+ ]
+}

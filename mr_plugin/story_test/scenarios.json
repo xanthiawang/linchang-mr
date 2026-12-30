@@ -1,0 +1,20 @@
+{
+ "note": "Steps are [time, what, ...]. rules: which rules are on now. fire: one of them fires. value: what a condition reads. expect lists beat|why, and act|op for what a beat does.",
+ "scenarios": [
+  {"name": "a rule against the guard makes him wary at once", "steps": [[0, "start"], [1, "rules", "freeze"]], "expect": ["blocked|start", "wary|rule"]},
+  {"name": "shrinking him counts as weak, enlarging him as strong", "steps": [[0, "start"], [1, "rules", "big"], [9, "rules", "big", "small"]], "expect": ["blocked|start", "proud|rule", "wary|rule"]},
+  {"name": "taking the rule back leads to a truce", "steps": [[0, "start"], [1, "rules", "freeze"], [8, "rules"]], "expect": ["blocked|start", "wary|rule", "truce|rule"]},
+  {"name": "three firings make him give up", "steps": [[0, "start"], [1, "rules", "freeze"], [6, "fire", "freeze"], [7, "fire", "freeze"], [8, "fire", "freeze"]], "expect": ["blocked|start", "wary|rule", "surrender|fired", "act|effect"]},
+  {"name": "firings before the beat can be read wait for it", "steps": [[0, "start"], [1, "rules", "freeze"], [2, "fire", "freeze"], [2.5, "fire", "freeze"], [3, "fire", "freeze"], [4, "tick"], [5.1, "tick"]], "expect": ["blocked|start", "wary|rule", "surrender|time", "act|effect"]},
+  {"name": "a rule that creates things tempts him, a full room buys him", "steps": [[0, "start"], [1, "rules", "coins"], [6, "value", "alive:", 5], [6, "tick"], [7, "value", "alive:", 6], [7, "tick"]], "expect": ["blocked|start", "tempted|rule", "bribed|time", "act|remove"]},
+  {"name": "five points open the door without any rule", "steps": [[0, "start"], [2, "value", "state:score", 5], [2, "tick"]], "expect": ["blocked|start", "open|time", "act|spawn"]},
+  {"name": "a rule on the player alone does not move the story", "steps": [[0, "start"], [1, "rules", "jump"], [9, "fire", "jump"], [20, "tick"]], "expect": ["blocked|start"]},
+  {"name": "nothing follows an ending", "steps": [[0, "start"], [2, "value", "state:score", 5], [2, "tick"], [9, "rules", "freeze"], [20, "tick"]], "expect": ["blocked|start", "open|time", "act|spawn"]},
+  {"name": "a rule with two meanings takes the first way the beat lists", "steps": [[0, "start"], [1, "rules", "mixed"]], "expect": ["blocked|start", "wary|rule"]}
+ ],
+ "rules": {
+  "freeze": {"when": "touch_dummy", "actions": [["effect", "freeze", "dummy_1", 1]]}, "big": {"when": "collect", "actions": [["effect", "grow", "dummy_1", 2]]},
+  "small": {"when": "collect", "actions": [["effect", "grow", "dummy_1", 0.5]]}, "coins": {"when": "timer", "actions": [["spawn", "", "", 1]]},
+  "jump": {"when": "collect", "actions": [["effect", "jump", "", 3]]}, "mixed": {"when": "timer", "actions": [["spawn", "", "", 1], ["effect", "freeze", "dummy_1", 1]]}
+ }
+}

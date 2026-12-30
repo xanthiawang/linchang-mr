@@ -1,0 +1,1454 @@
+{
+ "cards": {
+  "ice_gun": [
+   {
+    "when": "use",
+    "how": "shoot",
+    "what": [
+     {
+      "op": "effect",
+      "effect": "freeze",
+      "seconds": 4
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 0,
+    "seconds": 3,
+    "cooldown": 0.4,
+    "uses": 0
+   }
+  ],
+  "wand": [
+   {
+    "when": "use",
+    "how": "beam",
+    "what": [
+     {
+      "op": "turn",
+      "model": "chick"
+     },
+     {
+      "op": "effect",
+      "effect": "grow",
+      "amount": 0.5
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 0,
+    "seconds": 3,
+    "cooldown": 0.4,
+    "uses": 0
+   }
+  ],
+  "bomb": [
+   {
+    "when": "land",
+    "how": "burst",
+    "what": [
+     {
+      "op": "push",
+      "amount": 3
+     },
+     {
+      "op": "effect",
+      "effect": "freeze"
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 1.2,
+    "seconds": 3,
+    "cooldown": 0.4,
+    "uses": 0
+   }
+  ],
+  "torch": [
+   {
+    "when": "held",
+    "how": "light",
+    "what": [],
+    "color": "#7dc8e8",
+    "range": 3,
+    "speed": 6,
+    "radius": 0,
+    "seconds": 3,
+    "cooldown": 1,
+    "uses": 0
+   }
+  ],
+  "magnet": [
+   {
+    "when": "held",
+    "how": "burst",
+    "what": [
+     {
+      "op": "pull",
+      "amount": 1
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 1.5,
+    "seconds": 3,
+    "cooldown": 0.5,
+    "uses": 0
+   }
+  ],
+  "potion": [
+   {
+    "when": "use",
+    "how": "me",
+    "what": [
+     {
+      "op": "effect",
+      "effect": "float",
+      "seconds": 6
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 0,
+    "seconds": 3,
+    "cooldown": 0.4,
+    "uses": 2
+   }
+  ],
+  "hammer": [
+   {
+    "when": "touch",
+    "how": "touch",
+    "what": [
+     {
+      "op": "scale",
+      "amount": 0.5
+     },
+     {
+      "op": "effect",
+      "effect": "grow",
+      "amount": 0.5
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 0,
+    "seconds": 3,
+    "cooldown": 1,
+    "uses": 0
+   }
+  ],
+  "fireball": [
+   {
+    "when": "use",
+    "how": "shoot",
+    "what": [
+     {
+      "op": "remove"
+     },
+     {
+      "op": "spawn",
+      "model": "star",
+      "count": 2
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 0.8,
+    "seconds": 3,
+    "cooldown": 0.4,
+    "uses": 0
+   }
+  ],
+  "key": [],
+  "hook": [
+   {
+    "when": "use",
+    "how": "beam",
+    "what": [
+     {
+      "op": "pull",
+      "amount": 1
+     }
+    ],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 0,
+    "seconds": 3,
+    "cooldown": 0.4,
+    "uses": 0
+   }
+  ],
+  "horn": [
+   {
+    "when": "use",
+    "how": "burst",
+    "what": [],
+    "color": "#7dc8e8",
+    "range": 6,
+    "speed": 6,
+    "radius": 3,
+    "seconds": 3,
+    "cooldown": 0.4,
+    "uses": 0
+   }
+  ]
+ },
+ "scenarios": [
+  {
+   "name": "a shot flies to the guard and freezes him",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "g",
+     "ice_gun",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "g",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     2,
+     "end"
+    ]
+   ],
+   "expect": [
+    "effect freeze guard"
+   ],
+   "counts": {
+    "used:ice_gun": 1,
+    "hit:ice_gun": 1,
+    "hit:any": 1
+   }
+  },
+  {
+   "name": "a shot past everything ends in the air",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "g",
+     "ice_gun",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "g",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      1,
+      0.3,
+      0
+     ]
+    ],
+    [
+     2,
+     "end"
+    ]
+   ],
+   "expect": [
+    "fizzle"
+   ],
+   "counts": {
+    "used:ice_gun": 1
+   }
+  },
+  {
+   "name": "a gun cannot fire twice within its cooldown",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "g",
+     "ice_gun",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "g",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     0.2,
+     "use",
+     "g",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     0.5,
+     "use",
+     "g",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     3,
+     "end"
+    ]
+   ],
+   "expect": [
+    "effect freeze guard",
+    "effect freeze guard"
+   ],
+   "counts": {
+    "used:ice_gun": 2,
+    "hit:ice_gun": 2,
+    "hit:any": 2
+   }
+  },
+  {
+   "name": "a beam turns an apple into a chick and leaves the guard alone",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "w",
+     "wand",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "w",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      1,
+      -0.9,
+      -2
+     ]
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [
+    "turn chick apple"
+   ],
+   "counts": {
+    "used:wand": 1
+   }
+  },
+  {
+   "name": "the same beam makes the guard small, and cannot turn him into a chick",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "w",
+     "wand",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "w",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [
+    "effect grow guard"
+   ],
+   "counts": {
+    "used:wand": 1,
+    "hit:wand": 1,
+    "hit:any": 1
+   }
+  },
+  {
+   "name": "a bomb works where it lands, on everything near and nothing far",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "b",
+     "bomb",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "place",
+     "b",
+     [
+      0.8,
+      0.1,
+      -0.6
+     ]
+    ],
+    [
+     0,
+     "land",
+     "b"
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [
+    "effect freeze guard",
+    "push apple"
+   ],
+   "counts": {
+    "used:bomb": 1,
+    "hit:bomb": 1,
+    "hit:any": 1
+   }
+  },
+  {
+   "name": "a torch glows while it is held",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "t",
+     "torch",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "held",
+     "t"
+    ],
+    [
+     2.5,
+     "end"
+    ]
+   ],
+   "expect": [
+    "light",
+    "light",
+    "light"
+   ],
+   "counts": {}
+  },
+  {
+   "name": "a magnet pulls loose things, not the guard and not what a hand holds",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "m",
+     "magnet",
+     "prop",
+     0.3,
+     0.6,
+     -0.6,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "hold",
+     "cube"
+    ],
+    [
+     0,
+     "held",
+     "m"
+    ],
+    [
+     0.7,
+     "end"
+    ]
+   ],
+   "expect": [
+    "pull apple",
+    "pull apple"
+   ],
+   "counts": {}
+  },
+  {
+   "name": "a potion works on the player twice, then it is empty",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "p",
+     "potion",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "p",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     1,
+     "use",
+     "p",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     2,
+     "use",
+     "p",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     3,
+     "end"
+    ]
+   ],
+   "expect": [
+    "effect float player",
+    "effect float player",
+    "empty"
+   ],
+   "counts": {
+    "used:potion": 2
+   }
+  },
+  {
+   "name": "a hammer works on what it touches, once a second",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "h",
+     "hammer",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "touch",
+     "h",
+     "apple"
+    ],
+    [
+     0.5,
+     "touch",
+     "h",
+     "apple"
+    ],
+    [
+     1.1,
+     "touch",
+     "h",
+     "guard"
+    ],
+    [
+     1.2,
+     "end"
+    ]
+   ],
+   "expect": [
+    "scale apple",
+    "effect grow guard"
+   ],
+   "counts": {
+    "used:hammer": 2,
+    "hit:hammer": 1,
+    "hit:any": 1
+   }
+  },
+  {
+   "name": "a fireball bursts at the first thing: the apple goes, stars come once",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "f",
+     "fireball",
+     "prop",
+     1,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "f",
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.45,
+      -1
+     ]
+    ],
+    [
+     2,
+     "end"
+    ]
+   ],
+   "expect": [
+    "remove apple",
+    "spawn star"
+   ],
+   "counts": {
+    "used:fireball": 1
+   }
+  },
+  {
+   "name": "the right key opens the chest, once",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "k",
+     "key",
+     "prop",
+     0,
+     1,
+     1,
+     0.05
+    ],
+    [
+     "c",
+     {
+      "id": "chest",
+      "lock": {
+       "key": "key",
+       "inside": {
+        "model": "gem",
+        "card": "",
+        "count": 2
+       }
+      }
+     },
+     "prop",
+     0.5,
+     0.2,
+     0,
+     0.2
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "touch",
+     "k",
+     "c"
+    ],
+    [
+     1,
+     "touch",
+     "k",
+     "c"
+    ],
+    [
+     1.1,
+     "end"
+    ]
+   ],
+   "expect": [
+    "unlock c"
+   ],
+   "counts": {
+    "opened:chest": 1
+   }
+  },
+  {
+   "name": "a wrong key does not",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "h",
+     "hammer",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ],
+    [
+     "c",
+     {
+      "id": "chest",
+      "lock": {
+       "key": "key",
+       "inside": {
+        "model": "gem",
+        "card": "",
+        "count": 2
+       }
+      }
+     },
+     "prop",
+     0.5,
+     0.2,
+     0,
+     0.2
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "touch",
+     "h",
+     "c"
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [
+    "scale c"
+   ],
+   "counts": {
+    "used:hammer": 1
+   }
+  },
+  {
+   "name": "giving a thing to the guard counts, giving it to a cube does not",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "k",
+     "key",
+     "prop",
+     0,
+     1,
+     1,
+     0.05
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "took",
+     "k"
+    ],
+    [
+     0,
+     "give",
+     "k",
+     "cube"
+    ],
+    [
+     0,
+     "give",
+     "k",
+     "guard"
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [],
+   "counts": {
+    "had:key": 1,
+    "given:key": 1
+   }
+  },
+  {
+   "name": "a horn that does nothing but sound still reaches the guard",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "n",
+     "horn",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "n",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [],
+   "counts": {
+    "used:horn": 1,
+    "hit:horn": 1,
+    "hit:any": 1
+   }
+  },
+  {
+   "name": "a push reaches a thief as well as an effect does, and he is not the character",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ],
+    [
+     "h",
+     "hook",
+     "prop",
+     0,
+     1,
+     1,
+     0.1
+    ],
+    [
+     "thief",
+     "",
+     "foe",
+     0,
+     0.8,
+     0,
+     0.12
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "h",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [
+    "pull thief"
+   ],
+   "counts": {
+    "used:hook": 1
+   }
+  },
+  {
+   "name": "a prop without a card does nothing",
+   "things": [
+    [
+     "guard",
+     "",
+     "character",
+     0,
+     0.5,
+     -1,
+     0.5
+    ],
+    [
+     "apple",
+     "",
+     "prop",
+     1,
+     0.1,
+     -1,
+     0.1
+    ],
+    [
+     "cube",
+     "",
+     "object",
+     -1,
+     0.8,
+     -1,
+     0.07
+    ]
+   ],
+   "steps": [
+    [
+     0,
+     "use",
+     "apple",
+     [
+      0,
+      1,
+      1
+     ],
+     [
+      0,
+      -0.2,
+      -1
+     ]
+    ],
+    [
+     0,
+     "land",
+     "apple"
+    ],
+    [
+     0.1,
+     "end"
+    ]
+   ],
+   "expect": [],
+   "counts": {}
+  }
+ ]
+}

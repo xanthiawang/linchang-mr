@@ -1,0 +1,14 @@
+.venv/
+node_modules/
+local/
+__pycache__/
+*.log
+.DS_Store
+.asr/
+vendor/
+thirdparty_game/GetStarted/
+thirdparty_game/bepinex_dl/
+thirdparty_game/*.log
+
+thirdparty_lumine2/repo/
+.tts/
