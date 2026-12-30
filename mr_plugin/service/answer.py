@@ -24,6 +24,16 @@ def only_asks(text): return bool(COUNTS.search(text or '')) and not WISHES.searc
 def asked(text): return bool(ASKS.search(text or ''))
 
 
+def simple(text, true):
+    """Without the language model: the fact that has the most to do with the question."""
+    t = re.sub(r'[^\u4e00-\u9fff]', '', text or ''); hand = next((f for f in true if f.startswith('玩家手里')), '')
+    if re.search(r'手里|拿到的|拿的是|我拿', t) and hand: return hand.replace('玩家手里', '你手里') + '。'
+    if re.search(r'瞄准|对准|打中|怎么打', t): return '把手移到目标前面，手挡住谁就对准谁，看到绿点再开枪。'
+    if re.search(r'红色的人|红人|假人|那个人', t): return '红色的是训练假人，不危险，可以拿它试道具。'
+    pairs = lambda s: {s[k:k + 2] for k in range(len(s) - 1)}; best = max(true, key=lambda f: len(pairs(f) & pairs(t)), default=''); score = len(pairs(best) & pairs(t))
+    return best.replace('玩家', '你') + '。' if score >= 2 else ''
+
+
 def answer(text, true, name='小临'):
     """'' when there is nothing to go by."""
     if not true: return ''

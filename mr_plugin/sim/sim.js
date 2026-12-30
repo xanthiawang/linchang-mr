@@ -331,7 +331,7 @@ function say(html, cls = '') { const d = document.createElement('div'); d.classN
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const wire = p => p.kind === 'none' ? { kind: 'none' } : { kind: p.kind, id: p.id, name: p.name };
 async function send(body, pointing, place) {
-  pointing = pointing || { kind: 'none' }; const t0 = performance.now();
+  pointing = pointing || { kind: 'none' }; const t0 = performance.now(); if (web && !web.ready) botSay('等我一下，我还在准备，马上就好。');
   $('status').textContent = '正在处理';
   const state = { x: EYE.x, y: 0, z: EYE.z, props_alive: props.size };
   const surf = surfaces.map(s => ({ id: s.id, label: s.label, width: s.width, depth: s.depth }));
@@ -368,11 +368,14 @@ function resolve(list) {
 
 // ---------- microphone: 16 kHz mono PCM16, as the SDK sends ----------
 const WORKLET = `class R extends AudioWorkletProcessor{process(i){const x=i[0]&&i[0][0];if(x){const v=new Int16Array(x.length);for(let j=0;j<x.length;j++)v[j]=Math.max(-1,Math.min(1,x[j]))*32767;this.port.postMessage(v,[v.buffer])}return true}}registerProcessor('cap',R)`;
+// On the web page there is no service: web/backend.js stands in for it and for the microphone and the hand finder.
+const web = window.linchangWeb || null;
 let rec = null, talkOver = '', hinted = -99; const samples = [];
 // With bare hands the microphone stays open, so the first word is not lost while it opens. The last 0.3 s are kept in memory; nothing
 // is sent until the player pinches, and only from 0.3 s before the pinch.
 let ready = null; const PREROLL = 4800;
 async function micReady() {
+  if (web) { if (!web.hears) return tell('这个浏览器听不了说话，请打字，或者换 Chrome、Edge、Safari。', 'err'); return web.listen({ always: true, busy: () => !!voice.speaking || !!voice.now, start: () => { samples.length = 0; $('talk').classList.add('on'); }, text: t => { $('talk').classList.remove('on'); send({ text: t }, ...resolve(samples)); }, refused: () => say('没有允许使用麦克风，可以打字', 'err') }); }
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true } }); const ctx = new AudioContext({ sampleRate: 16000 });
   await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))); const node = new AudioWorkletNode(ctx, 'cap'); const before = [];
   node.port.onmessage = e => { if (camOn) listen(e.data); if (rec && rec.warm) rec.chunks.push(e.data); else { before.push(e.data); let n = before.reduce((a, c) => a + c.length, 0); while (n - before[0].length > PREROLL) n -= before.shift().length; } };
@@ -385,9 +388,10 @@ function listen(piece) {
   if (what === 'start' && !rec) { voice.hold(true); talkOver = ''; rec = { warm: true, heard: true, chunks: ready.before.splice(0) }; samples.length = 0; $('talk').classList.add('on'); }
   else if (what === 'stop' && rec && rec.heard) stopTalk(); else if (what === 'drop' && rec && rec.heard) { voice.hold(false); rec = null; $('talk').classList.remove('on'); }
 }
-function micClose() { if (ready) { ready.stream.getTracks().forEach(t => t.stop()); ready.ctx.close(); ready = null; } }
+function micClose() { if (web) web.deaf(); if (ready) { ready.stream.getTracks().forEach(t => t.stop()); ready.ctx.close(); ready = null; } }
 async function startTalk() {
   if (rec) return; voice.hold(true);
+  if (web) { if (!web.hears) { voice.hold(false); return tell('这个浏览器听不了说话，请打字，或者换 Chrome、Edge、Safari。', 'err'); } rec = { web: true, text: '' }; samples.length = 0; $('talk').classList.add('on'); web.listen({ busy: () => false, text: t => { rec && (rec.text += t); }, end: () => { const w = rec; rec = null; voice.hold(false); $('talk').classList.remove('on'); if (w && w.text) send({ text: w.text }, ...resolve(samples)); else fx.sound('empty'); }, refused: () => { rec = null; voice.hold(false); $('talk').classList.remove('on'); say('没有允许使用麦克风，可以打字', 'err'); } }); return; }
   if (ready) { rec = { warm: true, chunks: ready.before.splice(0) }; samples.length = 0; $('talk').classList.add('on'); return; }
   rec = { chunks: [] }; samples.length = 0; $('talk').classList.add('on');
   try {
@@ -401,6 +405,7 @@ async function startTalk() {
   } catch (e) { say('麦克风不可用：' + esc(e.message), 'err'); rec = null; voice.hold(false); $('talk').classList.remove('on'); }
 }
 function stopTalk() {
+  if (rec && rec.web) return web.stop();
   if (!rec) return; voice.hold(false); const r = rec; rec = null; $('talk').classList.remove('on');
   if (!r.ctx && !r.warm) return;
   if (r.ctx) { r.stream.getTracks().forEach(t => t.stop()); r.ctx.close(); }
@@ -652,6 +657,7 @@ const speech = document.createElement('div'); speech.id = 'speech'; speech.hidde
 const voice = new Voice(async (text, who) => { const r = await fetch('/v1/voice', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Linchang-Token': token }, body: JSON.stringify({ text, name: who.name || '', look: who.look || '', temper: who.temper || '' }) }); return r.ok ? r.arrayBuffer() : null; },
   id => (id === 'character' ? dummy.position.clone().setY(.75) : new THREE.Vector3(bearer.x, 1.1, bearer.z)).applyMatrix4(camera.matrixWorldInverse).toArray());
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => voice.wake(), true);
+if (window.linchangWeb) voice.other = window.linchangWeb.say;
 const showVoice = () => { $('voice').textContent = voice.on ? '声音开着' : '声音关着'; }; $('voice').addEventListener('click', e => { voice.toggle(); showVoice(); e.target.blur(); }); showVoice();
 function speak(text) { voice.say(text, { id: 'character', name: world ? world.speaker.name : tale ? tale.story.speaker_name : '守门人', look: world ? world.speaker.look : '', temper: world ? world.speaker.temper : '' }); speech.textContent = text; speech.hidden = false; speechUntil = performance.now() + 2600 + text.length * 190; }
 function drawSpeech() { if (performance.now() > speechUntil) { speech.hidden = true; return; } const v = new THREE.Vector3(dummy.position.x, dummy.position.y + .78 * dummy.scale.y, dummy.position.z).project(camera); speech.style.display = v.z < 1 ? '' : 'none'; speech.style.left = Math.max(180, Math.min(innerWidth - 180, (v.x + 1) / 2 * innerWidth)) + 'px'; speech.style.top = Math.max(150, (1 - v.y) / 2 * innerHeight) + 'px'; }
@@ -680,7 +686,7 @@ function magicScene() { const s = botScene(); for (const t of s.things) { const 
 // Within the reach of an arm, a little below the eyes. A thing the player asked for waits there until it is taken, and comes along when the player walks or turns.
 const offers = new Map(); const byHand = () => camOn || !!(seen.left || seen.right); let lessons = 0, nagged = 0;
 function nearSpot(i, n) { const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(-f.z, 0, f.x); const p = EYE.clone().addScaledVector(f, .78).addScaledVector(r, .1 + (i - (n - 1) / 2) * .34); p.x = Math.max(-1.8, Math.min(1.8, p.x)); p.z = Math.max(-1.6, p.z); p.y = EYE.y - .5; return p; }
-function offer(id, i = 0, n = 1) { trace('offered ' + nameOf(id)); falling.delete(id); lifted.delete(id); offers.set(id, { i, n, at: seconds(), go: true, asked: false }); const p = props.get(id); if (p) p.spot = null; }
+function offer(id, i = 0, n = 1) { trace('offered ' + nameOf(id)); falling.delete(id); lifted.delete(id); { const busy = new Set([...offers].filter(([k]) => k !== id && n === 1).map(([, o]) => o.i + .5 - o.n / 2)); if (n === 1) while (busy.has(i) && Math.abs(i) < 3) i = i > 0 ? -i : -i + 1; } offers.set(id, { i, n, at: seconds(), go: true, asked: false }); const p = props.get(id); if (p) p.spot = null; }
 function offerTick(dt) {
   for (const [id, o] of offers) {
     const t = thing(id); if (!t || held.has(id) || bearer.holding === id || falling.has(id) || lifted.has(id)) { offers.delete(id); continue; }
@@ -813,7 +819,7 @@ async function follow(job, n, picture, model) {
 const BIG = { box: 1.2, key: .6, tool: .85, trick: .8, wish: .8, goal: 3.4, place: 1.1, note: .6, bait: .75, treat: .7 }, FIXED = ['box', 'goal', 'place'];
 function addStory(t, x, y, z) { const p = addProp({ name: t.card.id, model: t.card.model, shape: t.shape, color: t.color, scale: BIG[t.role] || .8, job: t.card.model ? '' : t.job }, new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0)); p.card = t.card; p.story = true; p.name = t.card.zh; p.role = t.role; if (t.role === 'place') p.color = t.color; p.tag = fx.label(t.card.zh); scene.add(p.tag); return p; }
 function enterWorld(w) {
-  leaveWorld(false); const n = ++worldN; world = w; if (props.size) botSay('进故事了，刚才的东西我先收起来。'); clearProps(); if (engine.rules.length) engine.clear(); for (const k of Object.keys(magic.counts)) delete magic.counts[k]; fx.look(w.look); const get = r => w.things.find(t => t.role === r);
+  leaveWorld(false); const n = ++worldN; world = w; voice.hush(); if (props.size) botSay('进故事了，刚才的东西我先收起来。'); clearProps(); if (engine.rules.length) engine.clear(); for (const k of Object.keys(magic.counts)) delete magic.counts[k]; fx.look(w.look); const get = r => w.things.find(t => t.role === r);
   let c = 0; for (const b of blocks.values()) { b.home = b.home || b.object.position.toArray(); held.delete(b.id); falling.delete(b.id); setMiddle(b, -1.62 + .3 * c++, b.half, 2.55); }         // the room's own cubes make place
   clues = []; showClues(); thiefLook = null; quest.stop(); Object.assign(charAt, w.kind === 'escort' ? { x: 1.3, z: -.1 } : { x: .82, z: .35 });
   const FLOOR = { box: [[-1.3, -.45]], wish: [[-.25, .45]], goal: [[-1.5, 1.05]], place: [[-1.05, .15], [-.4, .15], [.25, .15]] }, ON = { tool: 'surface:table_1', trick: 'surface:table_1', bait: 'surface:table_1', key: 'surface:sofa_1', treat: 'surface:sofa_1' }; const nth = {};
@@ -924,7 +930,7 @@ async function handsOn() {
     const t0 = performance.now(); shot.width = 640; shot.height = Math.round(640 * v.videoHeight / Math.max(v.videoWidth, 1)); g.drawImage(v, 0, 0, shot.width, shot.height);
     const jpeg = await new Promise(ok => shot.toBlob(ok, 'image/jpeg', 0.7));
     try {
-      const r = await fetch('/sim/hands', { method: 'POST', headers: { 'X-Linchang-Token': token }, body: jpeg }); const d = await r.json();
+      const d = web ? await web.find(v) : await (await fetch('/sim/hands', { method: 'POST', headers: { 'X-Linchang-Token': token }, body: jpeg })).json();
       if (d.error) { say(esc(d.error), 'err'); handsOn(); return; }
       takeFrame(t0 / 1000, d); drawBones(bones, d, shot.width / shot.height);
       $('handinfo').textContent = [seen.left && '左手 ' + (GESTURE_NAME[poseOf(seen.left)] || ''), seen.right && '右手 ' + (GESTURE_NAME[poseOf(seen.right)] || '')].filter(Boolean).join('　') || '没有看到手';
@@ -995,14 +1001,14 @@ function frame(now) {
     + (engine.pending ? `<div class="wait">等你确认：${esc(engine.pending.text)}　说“就这样”或“不要”</div>` : '');
   if (panel !== lastPanel) { lastPanel = panel; $('rules').innerHTML = `<b>规则 ${engine.rules.length} 条　分数 ${score}</b>` + (panel || '<div class="off">还没有规则。试试「每次捡到星星就让我跳一下」</div>'); }
   else if (score !== lastScore) { lastScore = score; lastPanel = ''; }
-  if (rec && hover.kind !== 'none') samples.push({ p: hover, dt });
+  if ((rec || web && camOn) && hover.kind !== 'none') { samples.push({ p: hover, dt }); if (samples.length > 900) samples.shift(); }
   $('point').textContent = describe(hover) + (locked ? '　已锁定 ' + describe(locked) : '') + (lockedPlace ? '　位置 ' + describe(lockedPlace) : '');
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // For automated checks: the same paths the keyboard and mouse use.
-window.sim = { frontOf, zoneOf, started, placeUnder, offers, covered, coveredBy, someone, aimed, help, byHand, voice, playAgain, actor, quest, flock, whereTarget: () => quest.task && whereIs(quest.task.kind === 'escort' ? 'character' : quest.task.target), charAt, slap, openPlace, byRole, feedThem, clues: () => clues, magic, fx, cards, world: () => world, makeWorld, enterWorld, leaveWorld, mouseTake, useKey, putKey, throwKey, giveTo, hoverIs: () => hover, playerFx, charFx, nameOf, thing, middle, dummy, lifted, bot: bearer, botLog, botScene, hands3d: () => seen, useHands, blocks, held, falling, eye: EYE, look: (y, p) => { yaw = y; pitch = p; }, story: () => tale, said, working, takeFrame, handLog, hands, send, props, surfaces, resolve, clearProps, engine, collect: id => props.has(id) && collect(props.get(id)), touchDummy, score: () => score, lockPlace(p) { lockedPlace = p; }, pointAt(x, y) { mouse.set(x, y); scene.updateMatrixWorld(true); camera.updateMatrixWorld(); return pick(); }, lock(p) { locked = p; }, state: () => ({ props: [...props.values()].map(p => ({ id: p.id, name: p.name, model: p.model, color: p.color, scale: +p.holder.scale.x.toFixed(2), pos: p.holder.position.toArray().map(v => +v.toFixed(2)), spot: (p.spot || p.holder.position).toArray().map(v => +v.toFixed(2)), waits: offers.has(p.id), loaded: !!(p.body && !p.body.isMesh) })), frozen: performance.now() < frozenUntil, dummyScale: dummy.scale.x }),
+window.sim = { introduce, frontOf, zoneOf, started, placeUnder, offers, covered, coveredBy, someone, aimed, help, byHand, voice, playAgain, actor, quest, flock, whereTarget: () => quest.task && whereIs(quest.task.kind === 'escort' ? 'character' : quest.task.target), charAt, slap, openPlace, byRole, feedThem, clues: () => clues, magic, fx, cards, world: () => world, makeWorld, enterWorld, leaveWorld, mouseTake, useKey, putKey, throwKey, giveTo, hoverIs: () => hover, playerFx, charFx, nameOf, thing, middle, dummy, lifted, bot: bearer, botLog, botScene, hands3d: () => seen, useHands, blocks, held, falling, eye: EYE, look: (y, p) => { yaw = y; pitch = p; }, story: () => tale, said, working, takeFrame, handLog, hands, send, props, surfaces, resolve, clearProps, engine, collect: id => props.has(id) && collect(props.get(id)), touchDummy, score: () => score, lockPlace(p) { lockedPlace = p; }, pointAt(x, y) { mouse.set(x, y); scene.updateMatrixWorld(true); camera.updateMatrixWorld(); return pick(); }, lock(p) { locked = p; }, state: () => ({ props: [...props.values()].map(p => ({ id: p.id, name: p.name, model: p.model, color: p.color, scale: +p.holder.scale.x.toFixed(2), pos: p.holder.position.toArray().map(v => +v.toFixed(2)), spot: (p.spot || p.holder.position).toArray().map(v => +v.toFixed(2)), waits: offers.has(p.id), loaded: !!(p.body && !p.body.isMesh) })), frozen: performance.now() < frozenUntil, dummyScale: dummy.scale.x }),
   project(v) { const p = v.clone().project(camera); return [p.x, p.y]; } };
 
 loadShapes(); const CN = {}; fetch('/sim/names.json').then(r => r.json()).then(d => Object.assign(CN, d)).catch(() => {});

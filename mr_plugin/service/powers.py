@@ -92,7 +92,7 @@ def clean_power(p, me, others, models, longest=60):
 # to the mouth. head: put on. body: held against the chest. squeeze: open the hand and close it again. Things that touch, are thrown or work all the time need nothing.
 START = {'trigger': '扣食指', 'shake': '摇一摇', 'swing': '挥一下', 'blow': '举到嘴边', 'eat': '送到嘴边', 'head': '戴到头上', 'body': '贴到胸前', 'squeeze': '松开再握紧'}
 BY_WORD = [('shake', '沙锤|沙槌|骰子|摇铃|风铃|铃|拨浪鼓|雪花球|水晶球|存钱罐|调料|盐|胡椒|万花筒'), ('swing', '魔法棒|仙女棒|魔杖|法杖|权杖|杖|棒|剑|刀|斧|锤|鞭|旗|扇子?|羽毛|刷|画笔|毛笔|笔|扫帚|掸|勺|铲|网|球拍|拍子|鱼竿|钓竿|绳|丝带|鼓|锣|镲|琴弓|花|叶子?|树枝'),
-           ('blow', '喇叭|号角|号|笛子?|箫|哨子?|口琴|唢呐|海螺|法螺|蒲公英|泡泡(?:水|棒|瓶)|蜡烛'), ('eat', '药水|药|果汁|饮料|汽水|牛奶|奶茶|咖啡|茶|酒|水|汤|饼干|蛋糕|面包|糖果?|巧克力|果|苹果|香蕉|桃|梨|橘子|葡萄|樱桃|西瓜|蘑菇|包子|饺子|派|冰淇淋|零食|胡萝卜|蜂蜜'), ('head', '帽|皇冠|头盔|头巾|发夹|发箍|眼镜|墨镜|面具|耳机|耳环|花环'),
+           ('blow', '喇叭|号角|号|笛子?|箫|哨子?|口琴|唢呐|海螺|法螺|蒲公英|泡泡(?:水|棒|瓶)|蜡烛'), ('eat', '药水|药|果汁|饮料|汽水|牛奶|奶茶|咖啡|茶|酒|水|汤|饼干|蛋糕|面包|糖果?|巧克力|果|苹果|香蕉|桃|梨|橘子|葡萄|樱桃|西瓜|蘑菇|包子|饺子|派|冰淇淋|零食|胡萝卜|蜂蜜|汉堡|薯条|披萨|面条?|米饭|饭团?|鸡腿|寿司|火锅|饺|粥|棒冰|雪糕'), ('head', '帽|皇冠|头盔|头巾|发夹|发箍|眼镜|墨镜|面具|耳机|耳环|花环'),
            ('body', '披风|斗篷|衣|裙|袍|外套|毯|鞋|靴|袜|翅膀|背包|围巾|腰带|护甲|盔甲|徽章|项链'), ('squeeze', '书|日记|卷轴|地图|信|伞|盒|宝石|水晶|石头?|戒指|手镯|手环|贝壳|星星|皮球|玩偶|布偶|鸭子'), ('trigger', '枪|炮|弩|弓|发射器|喷壶|喷雾|喷头|吹风机|遥控器?|相机|照相机|手电筒?|电筒|灯|手机|计时器|打火机|电钻|吸尘器|话筒|麦克风')]
 
 
@@ -114,7 +114,7 @@ def start_of(zh, p):
 EDIBLE = re.compile(next(w for k, w in BY_WORD if k == 'eat'))
 
 
-def edible(zh): return start_of(zh, {'when': 'use', 'how': 'me'}) == 'eat'
+def edible(zh): return start_of(zh, {'when': 'use', 'how': 'me'}) == 'eat' and not re.search(r'蜡烛|泡泡|蒲公英', zh or '')
 
 
 # How large things are, as a part of the usual 30 cm. What fits in a palm should not be as large as a bucket.
@@ -236,6 +236,19 @@ def shape_of(name):
     return best[0] if best[1] == len(name or '') else ''
 
 
+def fixed_card(name, zh, text, manifest, lib):
+    """What a thing does, read from the words alone: 会让人跳舞的手枪. A thing that says nothing about itself does what such things did before (web/things.json)."""
+    me, others = parts(manifest); said = re.sub(r'\s', '', text or ''); words = lambda key: [(w, e) for e in manifest.get(key, []) if isinstance(e, dict) for w in [e.get('name', ''), *(e.get('words') or [])] if w]
+    more = {'冰冻': 'freeze', '冻': 'freeze', '催眠': 'sleep', '睡': 'sleep', '跳舞': 'dance', '晕': 'spin', '吓': 'scare', '缩小': 'grow=0.5', '变小': 'grow=0.5', '放大': 'grow=2', '变大': 'grow=2'}; mine = {'飘': 'float', '飞': 'float', '快': 'fast', '变小': 'size=0.4', '缩小': 'size=0.4', '变大': 'size=2', '巨人': 'size=2', '跳得高': 'jump=3', '跳': 'jump=2'}
+    eaten = start_of(zh, {'when': 'use', 'how': 'me'}) in ('eat', 'head', 'body'); on_me = eaten and not FOR_OTHERS.search(said); found = None
+    for w, e in (mine if on_me else more).items():
+        i, _, v = e.partition('=')
+        if w in said and any(x['id'] == i for x in (me if on_me else others)): found = (i, float(v or 1)); break
+    if not found: return None
+    start = start_of(zh, {'when': 'use', 'how': 'me' if on_me else 'shoot'}); how = 'me' if on_me else {'trigger': 'shoot', 'swing': 'beam', 'shake': 'burst', 'blow': 'burst'}.get(start, 'shoot')
+    p = clean_power({'when': 'use', 'how': how, 'color': '#66ccff', 'what': [{'op': 'effect', 'effect': found[0], 'amount': found[1], 'seconds': 8 if on_me else 5}]}, me, others, set(lib)); return dress({'id': name, 'zh': zh, 'model': name if name in lib else '', 'powers': [p], 'lock': {'key': '', 'inside': {'model': '', 'card': '', 'count': 1}}, 'missing': '', 'tells': tells([p], manifest), 'thought': ''}) if p else None
+
+
 def card(name, text, manifest, lib, use_cache=True):
     """name: a library model or the English id of a new thing. text: what the player said. Returns the card with "missing"."""
     name = re.sub(r'[^a-z0-9_]', '', str(name).lower())[:24] or 'thing'; known = (NAMES.get(name) or [''])[0]; text = re.sub(r'[\x00-\x1f{}<>]', '', str(text or ''))[:120]
@@ -253,7 +266,7 @@ def card(name, text, manifest, lib, use_cache=True):
     powers = [p for p in (clean_power(p, me, others, set(models), longest) for p in raw.get('powers', [])[:2] if isinstance(p, dict)) if p]
     word = lambda v, n: re.sub(r'[\x00-\x1f{}<>*#]', '', str(v or ''))[:n]
     promise, missing = word(raw.get('promises'), 12), word(raw.get('missing'), 20)
-    if missing in ('无', '没有', '无。', '空'): missing = ''
+    if missing in ('无', '没有', '无。', '空') or not special and (missing in zh and len(missing) * 2 > len(zh) or not any(ch in zh for ch in missing)): missing = ''              # 来一个铃铛 asks for no sound
     if not promise and not special: powers = []                             # an ordinary thing gets no made-up function
     if not all(fits(p, text, promise) for p in powers): powers, missing = [], missing or promise
     if powers and promise and not keeps(promise, powers, manifest): powers, missing = [], missing or promise

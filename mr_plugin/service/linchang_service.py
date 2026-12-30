@@ -272,6 +272,40 @@ def warm_up(w):
     voice.warm([b['text'] for b in sorted(beats, key=lambda b: (b['id'] != w['story']['start'], b['id'] not in near))], s['name'], s.get('look', ''), s.get('temper', '')); voice.warm([b['goal'] + '。' for b in beats if b.get('goal')], '')
 
 
+def respond(q, text, timing, t0):
+    """The answer to one sentence: fixed forms first, then the language model, and without one what fixed code can still make of it."""
+    manifest = q.get('manifest') or {}; mine = for_world(text, q) or for_help(text, q) or for_companion(text, q)
+    if mine:
+        c = (mine['commands'] or [{'op': 'help'}])[0]; timing.update(fast=c['op'] in ('use', 'world_end', 'world_again', 'help', 'put') or bool(c.get('steps') or c.get('stop')), total_ms=round((time.perf_counter() - t0) * 1000)); log(dict(game=q.get('game'), text=text, companion=mine, timing=timing))
+        return {'text': text, **mine, 'timing': timing}
+    try: result, took = plan(text, manifest, q.get('state') or {}, q.get('pointing'), q.get('surfaces'), q.get('place'), q.get('no_fast') is True, q.get('rules'), q.get('no_cache') is True, q.get('rule_offered') is True)
+    except OSError: result, took = without_model(text, manifest, q), {'no_model': True}
+    timing.update(took); true = answer.facts(q)
+    if true and answer.only_asks(text): result['commands'] = [c for c in result['commands'] if c['op'] != 'spawn']
+    if true and not result['commands'] and not took.get('fast') and (answer.asked(text) or PROMISE.search(result['say']) or '没' in result['say']) and not any(w in result['say'] for w in ('规则', '撤销')):
+        t1 = time.perf_counter(); who = companion.word((q.get('companion') or {}).get('name'), 8) or '小临'
+        try: said = answer.answer(text, true, who)
+        except OSError: said = answer.simple(text, true)
+        timing['answer_ms'] = round((time.perf_counter() - t1) * 1000); result['say'] = said or result['say']
+    result = attach_jobs(result, text)
+    for c in result['commands']:
+        if c['op'] != 'spawn': continue
+        c['zh'] = (quick.NAMES.get(c['model']) or [powers.noun(text)])[0]                       # what it is called when somebody speaks of it
+        if abs(c.get('scale', 1) - 1) < 1e-6: c['scale'] = powers.size_of(c['zh'])
+        if not c['model']: c['shape'] = powers.shape_of(c['zh'])
+    timing['total_ms'] = round((time.perf_counter() - t0) * 1000); log(dict(game=q.get('game'), text=text, pointing=q.get('pointing'), place=q.get('place'), result=result, timing=timing))
+    return {'text': text, **result, 'timing': timing}
+
+
+def without_model(text, manifest, q):
+    """A wish for a thing can be carried out without the language model; for the rest there is an honest answer."""
+    m = ONE_THING.fullmatch(re.sub(r'(?:可以|好|行)?吗$', '', quick.normalise(text))) or WISH.search(text); zh = powers.noun(text)
+    if m and zh and manifest.get('allow_spawn', True) and not is_effect(zh, manifest):
+        lib = models(); model = next((k for k, names in quick.NAMES.items() if k in lib and zh in names), ''); n = re.search(r'(?:来|给我|要|变出?|放)([一两二三四五六七八九十]|\d{1,2})', quick.normalise(text)); pointing, surfaces, place = clean_context(q.get('pointing'), q.get('surfaces'), q.get('place'))
+        return check({'is_request': True, 'say': '已放在你面前。', 'commands': [{'op': 'spawn', 'name': model or 'new_' + hashlib.sha1(zh.encode()).hexdigest()[:6], 'model': model, 'at': 'front', 'primitive': 'capsule', 'color': '#ffcc33', 'count': (quick.number(n[1]) if n else 1) or 1, 'collectible': True}]}, manifest, lib, pointing, surfaces, place, clean_rules(q.get('rules')))
+    return {'commands': [], 'say': '这句话我还没学会。你可以说，来一把手枪，把红色方块放到沙发上，或者，讲一个海盗的故事。'}
+
+
 class Hands:
     """The webcam hand finder: one helper process, one frame at a time."""
     def __init__(self): self.p = None; self.lock = threading.Lock()
@@ -497,23 +531,7 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError as e:
                     log(dict(game=q.get('game'), rejected=str(e))); return self.reply({'text': '', 'commands': [], 'say': '没听清，再说一次。', 'unheard': True, 'silent': '没有听到' in str(e), 'timing': timing})                # silent: nobody spoke, the fingers only happened to meet
             if not text: return self.reply({'error': '没有内容'}, 400)
-            mine = for_world(text, q) or for_help(text, q) or for_companion(text, q)
-            if mine:
-                c = (mine['commands'] or [{'op': 'help'}])[0]; timing.update(fast=c['op'] in ('use', 'world_end', 'world_again', 'help', 'put') or bool(c.get('steps') or c.get('stop')), total_ms=round((time.perf_counter() - t0) * 1000)); log(dict(game=q.get('game'), text=text, companion=mine, timing=timing))
-                return self.reply({'text': text, **mine, 'timing': timing})
-            result, took = plan(text, manifest, q.get('state') or {}, q.get('pointing'), q.get('surfaces'), q.get('place'), q.get('no_fast') is True, q.get('rules'), q.get('no_cache') is True, q.get('rule_offered') is True)
-            timing.update(took); true = answer.facts(q)
-            if true and answer.only_asks(text): result['commands'] = [c for c in result['commands'] if c['op'] != 'spawn']
-            if true and not result['commands'] and (answer.asked(text) or PROMISE.search(result['say']) or '没' in result['say']) and not any(w in result['say'] for w in ('规则', '撤销')):
-                t1 = time.perf_counter(); said = answer.answer(text, true, companion.word((q.get('companion') or {}).get('name'), 8) or '小临'); timing['answer_ms'] = round((time.perf_counter() - t1) * 1000); result['say'] = said or result['say']
-            result = attach_jobs(result, text)
-            for c in result['commands']:
-                if c['op'] == 'spawn' and abs(c.get('scale', 1) - 1) < 1e-6: c['scale'] = powers.size_of((quick.NAMES.get(c['model']) or [powers.noun(text)])[0])
-                if c['op'] == 'spawn': c['zh'] = (quick.NAMES.get(c['model']) or [powers.noun(text)])[0]                       # what it is called when somebody speaks of it
-                if c['op'] == 'spawn' and not c['model']: c['shape'] = powers.shape_of(powers.noun(text))
-            timing['total_ms'] = round((time.perf_counter() - t0) * 1000)
-            log(dict(game=q.get('game'), text=text, pointing=q.get('pointing'), place=q.get('place'), result=result, timing=timing))
-            self.reply({'text': text, **result, 'timing': timing})
+            self.reply(respond(q, text, timing, t0))
         except (ValueError, KeyError, TypeError) as e: self.reply({'error': '请求无法处理：' + str(e)[:100]}, 422)
         except OSError: self.reply({'error': '语言模型没有响应，请确认 Ollama 在运行'}, 503)
         except Exception as e:
