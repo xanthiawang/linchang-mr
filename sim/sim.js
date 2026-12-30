@@ -236,13 +236,15 @@ let tale = null, lastGoal = ''; const said = [];
 let countedFrom = {}; const COUNTED = /^(used|hit|given|task|fed):/;
 async function startStory(url) { beginStory(await (await fetch(url)).json()); }
 // fresh: what the player has done counts from the beginning of each beat, so 用一次 means once more now.
+// The gatekeeper's first line is only written. On a slow network it was the first thing a new player heard, before the robot had said who it is.
+let opening = true;
 function beginStory(story) {
   said.length = 0; tale = new StoryEngine(story, {
     value(left) { if (COUNTED.test(left)) return (magic.counts[left] || 0) - (story.fresh ? countedFrom[left] || 0 : 0); if (/^(opened|had):/.test(left)) return magic.counts[left] || 0; const i = left.indexOf(':'), what = left.slice(0, i), name = left.slice(i + 1); return what === 'alive' ? alive(name) : what === 'state' ? (name === 'score' ? score : 0) : engine.counts[name] || 0; },
     info: (id, onTarget) => (onTarget ? MANIFEST.target_effects : MANIFEST.effects).find(e => e.id === id),
     act: a => a.op === 'look' ? fx.mood(a.color, a.text) : execute({ name: a.model, scale: 1, distance: 3, ...a, ...(a.op === 'remove' ? { op: 'remove_all' } : {}) }, null, null, true),
-    onBeat: b => { countedFrom = { ...magic.counts }; if (b.task && b.task.kind) { const g = byRole('goal'), m = g && middle(thing(g.id)); quest.start({ ...b.task, ...(b.task.kind === 'escort' && m ? { goal: { x: m.x + .5, z: m.z } } : {}) }, seconds()); } else quest.stop(); storyLine(b.text); speak(b.text); if (world && b.goal && b.goal !== lastGoal) botSay(b.goal + '。', false); lastGoal = b.goal; if (b.end) { fx.sound('good'); if (world) setTimeout(() => world && botSay(['lost', 'home', 'giveup'].includes(b.id) ? '没关系，说，再来一次，就能重玩。' : '故事讲完了。想再玩就说，再来一次，或者，讲一个新故事。'), 6000); } say(`剧情：${esc(b.title)}`, 'rule'); } });
-  tale.start(seconds());
+    onBeat: b => { countedFrom = { ...magic.counts }; if (b.task && b.task.kind) { const g = byRole('goal'), m = g && middle(thing(g.id)); quest.start({ ...b.task, ...(b.task.kind === 'escort' && m ? { goal: { x: m.x + .5, z: m.z } } : {}) }, seconds()); } else quest.stop(); storyLine(b.text); speak(b.text, !!world || !opening); if (world && b.goal && b.goal !== lastGoal) botSay(b.goal + '。', false); lastGoal = b.goal; if (b.end) { fx.sound('good'); if (world) setTimeout(() => world && botSay(['lost', 'home', 'giveup'].includes(b.id) ? '没关系，说，再来一次，就能重玩。' : '故事讲完了。想再玩就说，再来一次，或者，讲一个新故事。'), 6000); } say(`剧情：${esc(b.title)}`, 'rule'); } });
+  tale.start(seconds()); opening = false;
 }
 function storyLine(text) { said.push(text); if (said.length > 8) said.shift(); const b = tale.beat; $('story').innerHTML = `<b>${esc(tale.story.title)}　${esc(b.title)}</b><div class="line">${esc(tale.story.speaker_name)}：“${esc(text)}”</div>` + (b.goal ? `<div class="goal">${esc(b.goal)}</div>` : ''); }
 // The rules changed. The story moves at once; what the character says about this very rule comes from the language model a moment later.
@@ -659,7 +661,7 @@ const voice = new Voice(async (text, who) => { const r = await fetch('/v1/voice'
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => voice.wake(), true);
 if (window.linchangWeb) voice.other = window.linchangWeb.say;
 const showVoice = () => { $('voice').textContent = voice.on ? '声音开着' : '声音关着'; }; $('voice').addEventListener('click', e => { voice.toggle(); showVoice(); e.target.blur(); }); showVoice();
-function speak(text) { voice.say(text, { id: 'character', name: world ? world.speaker.name : tale ? tale.story.speaker_name : '守门人', look: world ? world.speaker.look : '', temper: world ? world.speaker.temper : '' }); speech.textContent = text; speech.hidden = false; speechUntil = performance.now() + 2600 + text.length * 190; }
+function speak(text, aloud = true) { if (aloud) voice.say(text, { id: 'character', name: world ? world.speaker.name : tale ? tale.story.speaker_name : '守门人', look: world ? world.speaker.look : '', temper: world ? world.speaker.temper : '' }); speech.textContent = text; speech.hidden = false; speechUntil = performance.now() + 2600 + text.length * 190; }
 function drawSpeech() { if (performance.now() > speechUntil) { speech.hidden = true; return; } const v = new THREE.Vector3(dummy.position.x, dummy.position.y + .78 * dummy.scale.y, dummy.position.z).project(camera); speech.style.display = v.z < 1 ? '' : 'none'; speech.style.left = Math.max(180, Math.min(innerWidth - 180, (v.x + 1) / 2 * innerWidth)) + 'px'; speech.style.top = Math.max(150, (1 - v.y) / 2 * innerHeight) + 'px'; }
 function botSay(text, log = true) { voice.say(text, { id: 'companion' }); bubble.textContent = text; bubble.hidden = false; bubbleUntil = performance.now() + 1800 + text.length * 160; if (log) say(`${esc(BOT.name)}：${esc(text)}`, 'bot'); }
 const botWire = () => ({ things: botScene().things.map(t => ({ id: t.id, name: t.name, kind: t.kind, on: t.on, held: t.held, at: [t.x, t.y, t.z] })), surfaces: surfaces.map(s => ({ id: s.id, label: s.label })), player: [EYE.x, 0, EYE.z], me: [bearer.x, 0, bearer.z], facts: ['玩家的分数是 ' + score, ...(tale && tale.beat.goal ? ['现在的目标：' + tale.beat.goal] : [])] });
