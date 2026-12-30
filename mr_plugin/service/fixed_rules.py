@@ -51,6 +51,7 @@ class Reader:
         for s in surfaces or []: self.by_label.setdefault(s['label'], s['id'])
         self.THING = alternatives(list(self.things) + list(self.any))
         self.it = None                                     # what 它 refers to: the target named last
+        self.kind = ''                                     # what 再放三个 refers to: the thing the trigger was about
 
     # ---------- when ----------
     def trigger(self, t):
@@ -70,7 +71,7 @@ class Reader:
             if n > 1: return when, {'left': 'count:' + kind, 'cmp': '>=', 'right': n}, {'once': True, 'marked': True}, t[m.end():]
             return when, None, {'once': first(m), 'marked': True}, t[m.end():]
         m = re.match(head + rf'(?P<verb>放出来|放出|放下|放了|放|变出|生成)了?(?:一?{UNIT})?{self.THING}(?P<a>{AFTER})?', t)
-        if m and (m['always'] or m['quick'] or m['a']):
+        if m and (m['always'] or m['quick'] or m['a'] or t.startswith('我') and re.match(r'，?你?就', t[m.end():])):       # 我放出木箱，你就在我面前放只小鸡
             return {'event': 'spawn', 'kind': self.things.get(m[m.re.groups - 1], '')}, None, {'once': first(m), 'marked': True}, t[m.end():]
         m = re.match(head + alternatives(self.events) + rf'(?P<a>{AFTER})?', t)
         if m:
@@ -134,6 +135,8 @@ class Reader:
         count = rf'(?:(?P<n>{N})?{UNIT})?'; more = r'(?:也|再|又)?'
         place = rf'(?:(?:在|往|到)?(?:(?P<surf>{surf[1:-1]})(?:上面|上边|上|里)?|我?(?:的)?(?:面前|前面|跟前|眼前)))?'
         m = re.fullmatch(rf'{place}{more}{make}{count}(?P<thing>{thing[1:-1]})', a) or re.fullmatch(rf'{more}{make}{count}(?P<thing>{thing[1:-1]})(?:在|到)(?P<surf>{surf[1:-1]})(?:上面|上边|上)?', a)
+        same = None if m or not self.kind else re.fullmatch(rf'{more}{make}(?P<n>{N}){UNIT}', a)
+        if same and quick.number(same['n']) in range(1, 11): return {'op': 'spawn', 'model': self.kind, 'count': int(quick.number(same['n'])), 'at': 'front'}
         if m and self.things.get(m['thing']):
             n = quick.number(m['n']) if m['n'] else 1
             at = 'front'
@@ -170,7 +173,7 @@ def parse(text, manifest, lib, surfaces):
     while len(found) < 2:
         got = r.trigger(rest)
         if not got: break
-        found.append(got); rest = got[3].lstrip('，')
+        found.append(got); rest = got[3].lstrip('，'); r.kind = (got[0] or {}).get('kind') or ''
         do = r.actions(re.sub(r'^(?:你|我)?(?:就|都|便|会)+', '', rest) or rest) or r.actions(rest)
         if do: break
     else: do = None

@@ -26,7 +26,7 @@ namespace Linchang
             if (character) { queue.RemoveAll(q => q.character); if (now != null && now.character) { source.Stop(); now = null; } }
             var l = new Line { character = character, at = Time.unscaledTime }; queue.Add(l); while (queue.Count > 3) queue.RemoveAt(0); StartCoroutine(Load(l, new Ask { text = text, name = name ?? "", look = look ?? "", temper = temper ?? "" }));
         }
-        public bool Speaking => source && source.isPlaying;
+        public bool Speaking => now != null || source && source.isPlaying;
         public void Hush() { queue.Clear(); now = null; if (source) source.Stop(); }
         IEnumerator Load(Line l, Ask a) { yield return sdk.Bytes("/v1/voice", JsonUtility.ToJson(a), 15, b => l.clip = Clip(b)); l.ready = true; }
         void Update()

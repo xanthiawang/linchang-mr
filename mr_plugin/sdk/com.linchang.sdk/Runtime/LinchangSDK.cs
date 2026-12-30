@@ -62,7 +62,7 @@ namespace Linchang
     [Serializable] class StoryMood { public string title, text, goal; }
     [Serializable] class StoryChange { public string kind, about, name; }
     [Serializable] class StoryLine { public string line = ""; }
-    [Serializable] class Utterance { public string game; public Manifest manifest; public GameState state; public PointingInfo pointing; public PointingInfo place; public List<SurfaceInfo> surfaces; public List<RuleRef> rules; public bool rule_offered; public CompanionInfo companion; public bool in_world; public string holding = ""; public string text = ""; public string audio_b64 = ""; }
+    [Serializable] class Utterance { public string game; public Manifest manifest; public GameState state; public PointingInfo pointing; public PointingInfo place; public List<SurfaceInfo> surfaces; public List<RuleRef> rules; public bool rule_offered; public CompanionInfo companion; public bool in_world; public string holding = ""; public List<string> facts = new List<string>(), words = new List<string>(); public string text = ""; public string audio_b64 = ""; }
 
     public class LinchangSDK : MonoBehaviour
     {
@@ -695,7 +695,7 @@ namespace Linchang
             manifest.game = gameName; manifest.limits = limits;
             var seen = new List<SurfaceInfo>(); foreach (var s in surfaces.Values) seen.Add(new SurfaceInfo { id = s.id, label = s.label, width = s.width, depth = s.depth });
             var active = new List<RuleRef>(); foreach (var rule in engine.Rules) active.Add(new RuleRef { id = rule.id, name = rule.name });
-            var u = new Utterance { game = gameName, manifest = manifest, pointing = pointing.info, place = place.info, surfaces = seen, rules = active, rule_offered = engine.Pending != null, companion = companion != null ? companion.Info() : new CompanionInfo(), in_world = worlds != null && worlds.World != null, holding = FirstHeldProp(), text = text ?? "", audio_b64 = pcm != null ? Convert.ToBase64String(pcm) : "",
+            var u = new Utterance { game = gameName, manifest = manifest, pointing = pointing.info, place = place.info, surfaces = seen, rules = active, rule_offered = engine.Pending != null, companion = companion != null ? companion.Info() : new CompanionInfo(), in_world = worlds != null && worlds.World != null, holding = FirstHeldProp(), facts = worlds != null ? worlds.Facts() : new List<string>(), words = worlds != null ? worlds.SpokenWords() : new List<string>(), text = text ?? "", audio_b64 = pcm != null ? Convert.ToBase64String(pcm) : "",
                 state = new GameState { x = a ? a.position.x : 0, y = a ? a.position.y : 0, z = a ? a.position.z : 0, props_alive = PropsAlive } };
             using (var req = new UnityWebRequest(serviceUrl.TrimEnd('/') + "/v1/utterance", "POST"))
             {
@@ -941,6 +941,8 @@ namespace Linchang
         LinchangVoice voices;
         /// Have the lines of the character and the companion read aloud, each from where it stands. The service speaks them; it needs a Mac.
         public LinchangVoice EnableVoices() { if (voices == null) { voices = gameObject.AddComponent<LinchangVoice>(); voices.Begin(this); } return voices; }
+        /// Somebody speaks: the player into the microphone, or a line that is being read aloud.
+        internal bool Talking => IsListening || voices != null && voices.Speaking; internal bool PlayerTalks => IsListening; internal IEnumerable<Rule> RulesNow => engine.Rules; internal Dictionary<string, RoomSurface>.ValueCollection RoomNow => surfaces.Values;
         internal void VoiceSays(string text) { if (voices != null) voices.Say(text); }
         internal string SpeakerTemper => worlds != null && worlds.World != null ? worlds.World.speaker.temper : "";
         internal string SpeakerLook => worlds != null && worlds.World != null ? worlds.World.speaker.look : "";
@@ -956,7 +958,7 @@ namespace Linchang
         internal void LetGoOf(string id) { held.Remove(id); }
         internal bool GiveNow(string id) { return worlds != null && worlds.Give(id); }
         string FirstHeldProp() { foreach (var id in held.Keys) if (props.ContainsKey(id)) return id; return ""; }
-        Vector3 HandForward(string side) { var j = side == "left" ? leftJoints : rightJoints; return j == null ? FacingNow : (V(j[(int)Joint.MiddleBase]) - V(j[(int)Joint.Wrist])).normalized; }
+        internal Vector3 HandForward(string side) { var j = side == "left" ? leftJoints : rightJoints; return j == null ? FacingNow : (V(j[(int)Joint.MiddleBase]) - V(j[(int)Joint.Wrist])).normalized; }
         /// Lets a thing fall, or throws it with this velocity.
         internal void Fling(string id, Vector3 speed)
         {

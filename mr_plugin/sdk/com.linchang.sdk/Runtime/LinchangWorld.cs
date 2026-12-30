@@ -65,18 +65,65 @@ namespace Linchang
         // ---------- in the player's hand ----------
         /// Use a thing the player holds: from is its tip, dir where it is aimed. Bare hands do this by pulling the index finger; call it from a trigger button too.
         public bool Use(string id, Vector3 from, Vector3 dir) { return Powers.Use(id, Time.timeAsDouble, S(from), new Spot(dir.x, dir.y, dir.z)); }
-        internal bool UsedByHand(string id, Vector3 dir) { var go = sdk.ThingNow(id); return go && Use(id, LinchangCompanionBody.Middle(sdk, go, out _), Helped(id, LinchangCompanionBody.Middle(sdk, go, out _), dir)); }
+        internal bool UsedByHand(string id, Vector3 dir) { var go = sdk.ThingNow(id); if (!go) return false; if (Aims(id)) StartCoroutine(AfterShot(id, Reached())); return Use(id, LinchangCompanionBody.Middle(sdk, go, out _), Helped(id, LinchangCompanionBody.Middle(sdk, go, out _), dir)); }
+        // Whether a shot met anything is seen a moment later, and said the first times.
+        int hitWords, missWords; int Reached() { Powers.Counts.TryGetValue("hit:any", out var a); Powers.Counts.TryGetValue("task:stopped", out var b); return a + b; }
+        IEnumerator AfterShot(string id, int before) { string tells = cards.TryGetValue(id, out var c) ? c.tells : ""; yield return new WaitForSeconds(1.3f); if (Reached() > before) { if (World == null && hitWords++ < 2) sdk.Answer(Guide.Hit(tells)); } else if (missWords++ < 3) sdk.Answer(Guide.Missed(false)); }
+        // While something that is aimed is in the hand, a red dot shows what it would hit; green when that is the character or a thief.
+        GameObject dot; Material dotPaint;
+        void Dot()
+        {
+            string id = "", side = ""; foreach (var s in new[] { "right", "left" }) { var h = sdk.HeldIn(s); if (h != "" && sdk.Palm(s) != null && Aims(h)) { id = h; side = s; } } var go = id != "" ? sdk.ThingNow(id) : null; if (!go) { if (dot) dot.SetActive(false); return; }
+            if (!dot) { dot = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(dot.GetComponent<Collider>()); dot.name = "linchang_dot"; dotPaint = dot.GetComponent<Renderer>().material; dotPaint.shader = Shader.Find("Sprites/Default"); dotPaint.renderQueue = 4000; }
+            var from = LinchangCompanionBody.Middle(sdk, go, out _); var dir = Helped(id, from, sdk.HandForward(side)); float far = Mathf.Max(dir.magnitude, 3f); dir.Normalize(); var at = from + dir * far; bool on = false;
+            foreach (var m in Marks()) if (Vector3.Angle(m - from, dir) < 2.3f) { at = m; on = true; break; }
+            if (!on) { float near = 8f; foreach (var hit in Physics.RaycastAll(from + dir * 0.2f, dir, 8f)) if (hit.distance < near && !hit.transform.IsChildOf(go.transform)) { near = hit.distance; at = hit.point; } }
+            dot.SetActive(true); dot.transform.position = at; dot.transform.localScale = Vector3.one * 0.024f * Mathf.Max(1f, Vector3.Distance(at, sdk.PlayerNow)) * (on ? 1.7f : 1f); dotPaint.color = on ? new Color(0.19f, 0.82f, 0.35f) : new Color(1f, 0.23f, 0.19f);
+        }
+        // The points of the character and of the thieves that a shot is meant for.
+        List<Vector3> Marks() { var marks = new List<Vector3>(); var who = sdk.TargetNow(characterId); if (who) { var m = LinchangCompanionBody.Middle(sdk, who, out var half); marks.Add(m); marks.Add(m + Vector3.up * half * 0.6f); marks.Add(m - Vector3.up * half * 0.5f); } foreach (var w in flock.Values) if (w.f.state == "come" && w.go) marks.Add(w.go.transform.position); return marks; }
+
+        // ---------- what is true right now ----------
+        string SideOf(Vector3 at) { var to = at - sdk.PlayerNow; to.y = 0; return Guide.Side(-Vector3.SignedAngle(sdk.FacingNow, to, Vector3.up)); }
+        static readonly Dictionary<string, string> OnTop = new Dictionary<string, string> { ["table"] = "的桌子上", ["sofa"] = "的沙发上", ["bed"] = "的床上", ["chair"] = "的椅子上", ["cabinet"] = "的柜子上", ["floor"] = "的地上" };
+        string StandsOn(Vector3 m, float half)
+        {
+            foreach (var s in sdk.RoomNow) { if (!OnTop.TryGetValue(s.label ?? "", out var words) || s.normal.y < 0.7f || Mathf.Abs(m.y - half - s.center.y) > 0.12f) continue; var d = m - s.center; var across = Vector3.Cross(s.normal, s.along); if (Mathf.Abs(Vector3.Dot(d, s.along.normalized)) <= s.width / 2 && Mathf.Abs(Vector3.Dot(d, across.normalized)) <= s.depth / 2) return words; } return "";
+        }
+        /// In plain words, for questions such as 我拿到的是枪吗 or 蜜贼从哪边来: the service answers from this and from nothing else. The twin of facts() in sim/sim.js.
+        internal List<string> Facts()
+        {
+            var o = new List<string>(); string How(string id) { return cards.TryGetValue(id, out var c) && !string.IsNullOrEmpty(c.tells) ? "，用法是" + Guide.Use(c.tells, sdk.HandsActive, "拿着它扣扳机").TrimEnd('。') : ""; } var mine = new List<string>(); foreach (var id in sdk.HeldNow()) mine.Add(sdk.NameOf(id) + How(id));
+            o.Add(mine.Count > 0 ? "玩家手里拿着" + string.Join("和", mine) : "玩家手里没有东西"); if (mine.Count > 0) o.Add(Guide.Aim(false)); var beat = sdk.StoryBeat;
+            if (World != null && beat != null)
+            {
+                string who = World.speaker.name; o.Add("正在玩故事「" + World.title + "」，" + World.premise); o.Add("玩家不是" + who + "，是来帮忙的人"); var g = sdk.TargetNow(characterId); if (g) o.Add(who + "在" + SideOf(g.transform.position)); o.Add(beat.end ? "故事已经讲完了，说再来一次可以重玩" : "现在要做的是：" + beat.goal);
+                if (World.thief.zh != "") { var from = new List<string>(); foreach (var w in flock.Values) if (w.f.state == "come") { var s = SideOf(V(new Spot(w.f.x, w.f.y, w.f.z))); if (!from.Contains(s)) from.Add(s); } o.Add(flock.Count > 0 ? World.thief.zh + "正从" + (from.Count > 0 ? string.Join("和", from) : "远处") + "飞来" : World.thief.zh + "现在还没有来"); o.Add("赶走" + World.thief.zh + "，用道具对准它，或者用手拍它"); }
+                if (Clues.Count > 0) o.Add("读到的线索：" + string.Join("", Clues));
+            }
+            else o.Add("现在没有在玩故事"); if (making) o.Add("新故事正在编，还没好");
+            var near = new List<KeyValuePair<float, string>>(); foreach (var one in sdk.ThingsNow()) { if (one.kind == "character" || sdk.PlayerHolds(one.id)) continue; var m = LinchangCompanionBody.Middle(sdk, one.go, out var half); near.Add(new KeyValuePair<float, string>(Vector3.Distance(m, sdk.PlayerNow), sdk.NameOf(one.id) + "在" + SideOf(m) + StandsOn(m, half) + How(one.id))); }
+            near.Sort((a, b) => a.Key.CompareTo(b.Key)); for (int i = 0; i < near.Count && i < 9; i++) o.Add(near[i].Value); var rules = new List<string>(); foreach (var r in sdk.RulesNow) rules.Add(r.text); if (rules.Count > 0) o.Add("现在的规则：" + string.Join("；", rules));
+            for (int i = 0; i < o.Count; i++) if (o[i].Length > 80) o[i] = o[i].Substring(0, 80); return o;
+        }
+        /// Names that may be said now, so that speech recognition writes them as they are.
+        internal List<string> SpokenWords()
+        {
+            var o = new List<string>(); void Put(string w) { if (!string.IsNullOrEmpty(w) && !o.Contains(w) && System.Text.RegularExpressions.Regex.IsMatch(w, "^[\u4e00-\u9fff]{2,8}$")) o.Add(w); }
+            if (World != null) { Put(World.speaker.name); Put(World.thief.zh); foreach (var t in World.things) Put(t.card.zh); } foreach (var one in sdk.ThingsNow()) if (one.kind != "character") Put(sdk.NameOf(one.id)); Put("机器人"); return o;
+        }
         // Nobody holds a hand as steady as a gun rest: a character or a thief less than 12 degrees off is what was meant.
         Vector3 Helped(string id, Vector3 from, Vector3 dir)
         {
-            if (!Aims(id)) return dir; float best = 12f; var to = dir; var marks = new List<Vector3>(); var who = sdk.TargetNow(characterId); if (who) { var m = LinchangCompanionBody.Middle(sdk, who, out var half); marks.Add(m); marks.Add(m + Vector3.up * half * 0.6f); marks.Add(m - Vector3.up * half * 0.5f); } foreach (var w in flock.Values) if (w.f.state == "come" && w.go) marks.Add(w.go.transform.position);
-            foreach (var m in marks) { var v = m - from; float a = Vector3.Angle(v, dir); if (v.magnitude < 7f && a < best) { best = a; to = v; } } return to;
+            if (!Aims(id)) return dir; float best = 12f; var to = dir;
+            foreach (var m in Marks()) { var v = m - from; float a = Vector3.Angle(v, dir); if (v.magnitude < 7f && a < best) { best = a; to = v; } } return to;
         }
         // Something was done with the thing in the hand. It works when that is how such a thing starts: a gun by its trigger, a bell by shaking, a horn at the mouth.
         float wrongWay = -99f; class Zone { public string z = ""; public float at; public bool done = true; } readonly Dictionary<string, Zone> zones = new Dictionary<string, Zone>();
         internal void Started(string how, string id, Vector3 dir)
         {
             if (!cards.TryGetValue(id, out var c)) return; bool any = false, mine = false; foreach (var p in c.powers) if (p.when == "use") { any = true; if ((string.IsNullOrEmpty(p.start) ? "trigger" : p.start) == how) mine = true; }
+            if (how == "eat" && c.edible && Role(id) == "" && !c.powers.Exists(p => p.start == "eat")) { StartCoroutine(Eaten(id, c.zh)); return; }       // a hamburger has no power, but it can be eaten
             if (mine) { if (UsedByHand(id, dir) && how == "eat" && Role(id) == "") StartCoroutine(Eaten(id, c.zh)); }
             else if (how == "trigger" && any && Time.time - wrongWay > 12f) { wrongWay = Time.time; sdk.Answer(Guide.Use(c.tells, true)); }
         }
@@ -89,7 +136,7 @@ namespace Linchang
                 var id = sdk.HeldIn(side); var go = id != "" ? sdk.ThingNow(id) : null; if (!go || !cards.TryGetValue(id, out var c)) continue; var d = LinchangCompanionBody.Middle(sdk, go, out var r) - sdk.PlayerNow; float flat = new Vector2(d.x, d.z).magnitude;
                 string z = flat > 0.24f + r ? "" : d.y > 0.06f ? "head" : d.y > -0.26f ? "mouth" : d.y > -0.75f && flat < 0.2f + r ? "body" : ""; if (!zones.TryGetValue(id, out var s)) s = zones[id] = new Zone { at = Time.time };
                 if (z != s.z) { s.z = z; s.at = Time.time; s.done = z == ""; } if (s.done || Time.time - s.at < (z == "body" ? 0.7f : 0.22f)) continue; s.done = true;
-                foreach (var how in z == "mouth" ? new[] { "blow", "eat" } : new[] { z }) if (c.powers.Exists(p => p.start == how)) Started(how, id, sdk.FacingNow);
+                foreach (var how in z == "mouth" ? new[] { "blow", "eat" } : new[] { z }) if (c.powers.Exists(p => p.start == how) || how == "eat" && c.edible) Started(how, id, sdk.FacingNow);
             }
         }
         /// Thrown away means not wanted any more. What the story needs, a ball, and what works by being thrown are something else.
@@ -125,7 +172,7 @@ namespace Linchang
         bool Wanted(string card) { var b = sdk.StoryBeat; if (b != null) foreach (var n in b.next) foreach (var c in n.conditions) if (c.left == "given:" + card) return true; return false; }
         void Update()
         {
-            if (sdk == null) return; Zones(); if (World != null) Quests(Time.timeAsDouble, Mathf.Min(Time.deltaTime, 0.1f)); var held = new List<string>(sdk.HeldNow()); Powers.Tick(Time.timeAsDouble, Mathf.Min(Time.deltaTime, 0.1f), held);
+            if (sdk == null) return; Zones(); Dot(); if (World != null) Quests(Time.timeAsDouble, Mathf.Min(Time.deltaTime, 0.1f)); var held = new List<string>(sdk.HeldNow()); Powers.Tick(Time.timeAsDouble, Mathf.Min(Time.deltaTime, 0.1f), held);
             foreach (var q in Powers.Shots) if (shots.TryGetValue(q.n.ToString(), out var t) && t) t.position = V(new Spot(q.x, q.y, q.z));
             // A thing in the hand that comes against another thing works on it: a key on a box, a brush on an apple.
             foreach (var id in held)
@@ -173,6 +220,7 @@ namespace Linchang
             if (kind == "foe")
             {
                 var g = new GameObject("linchang_" + f.id); g.transform.position = V(at); flock[f.id] = new Flying { f = f, go = g }; int n = visit; Action<GameObject> wear = b => { if (!g) { Destroy(b); return; } b.transform.SetParent(g.transform, false); b.transform.localPosition += Vector3.down * 0.14f; };
+                if (Time.time - calledAt > 7f) { calledAt = Time.time; Tell(SideOf(g.transform.position) + "来了一个" + World.thief.zh + "！"); }
                 if (thiefModel != "") StartCoroutine(sdk.Dressed(thiefModel, 0.3f, b => { if (b) wear(b); })); else if (thiefPicture) wear(Card(thiefPicture, 0.3f)); else { var b = LinchangShapes.Build(World.thief.shape, Hex("#6a5b8f", Color.magenta), sdk.Paint) ?? GameObject.CreatePrimitive(PrimitiveType.Sphere); LinchangShapes.Fit(b, 0.3f); wear(b); }
             }
             else if (kind == "gone") { if (flock.TryGetValue(f.id, out var w)) { flock.Remove(f.id); if (w.go) Destroy(w.go); } }
@@ -181,9 +229,11 @@ namespace Linchang
             else if (kind == "wait") sdk.CharacterSays("等等我，别走那么快！"); else if (kind == "scared") sdk.CharacterSays("哇，" + World.thief.zh + "！别过来！");
             else if (kind == "right") Open(PropOf(text)); else if (kind == "wrong") { var id = PropOf(text); var go = sdk.ThingNow(id); open.Add(id); if (go) { Draw("fizzle", id, S(LinchangCompanionBody.Middle(sdk, go, out _)), null, "#9aa0ad", 0); go.transform.Rotate(0, 0, 28); } Tell("这里面是空的。"); }
         }
+        double waitFrom; float calledAt = -99f;
         void Quests(double now, float dt)
         {
-            Quest.Tick(now, dt); if (World == null) return;
+            // Nothing begins while the character still explains or the player asks, but not for longer than 14 seconds. The twin of questTick() in sim/sim.js.
+            bool talking = sdk.Talking, explaining = talking && now - waitFrom < 14; if (!talking) waitFrom = now; if (Quest.Busy && explaining && (sdk.PlayerTalks || flock.Count == 0)) Quest.Wait(dt); else Quest.Tick(now, dt); if (World == null) return;
             foreach (var w in flock.Values) { if (!w.go) continue; w.t += dt; w.go.transform.position = V(new Spot(w.f.x, w.f.y + Math.Sin(w.t * 5) * .05, w.f.z)); var way = new Vector3((float)-w.f.ax, 0, (float)-w.f.az); if (way.sqrMagnitude > 0.01f) w.go.transform.rotation = Quaternion.LookRotation(way) * Quaternion.Euler(0, 0, Mathf.Sin(w.t * 11) * 8); }
             foreach (var side in new[] { "left", "right" }) { var palm = sdk.Palm(side); if (palm == null) continue; foreach (var w in new List<Flying>(flock.Values)) if (w.f.state == "come" && w.go && Vector3.Distance(palm.Value, w.go.transform.position) < 0.2f && !Feed(sdk.HeldIn(side))) Slap(w.f.id); }
             var t = Quest.Task; string text = !Quest.Busy || t.kind == "find" ? "" : t.kind == "rest" ? "歇一下，还有 " + Math.Ceiling(Quest.Left(now)) + " 秒" : t.kind == "guard" ? "还要守 " + Math.Ceiling(Quest.Left(now)) + " 秒，被拿走 " + Quest.Lost + " 次，最多 " + t.most + " 次" : "带它到" + World.things.Find(x => x.role == "goal").card.zh + "，被吓到 " + Quest.Lost + " 次，最多 " + t.most + " 次";

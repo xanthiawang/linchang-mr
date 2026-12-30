@@ -18,5 +18,11 @@ export const Guide = {
   plain(name) { return `${name}没有特别的功能，可以拿着，也可以扔出去。`; },
   hello(name) { return `你好，我是${name}，这里的帮手。你直接说话，我就能听见。想要什么就告诉我，我来变给你。`; },
   robot(name) { return `我是${name}，这里的帮手。我能变出东西，教你怎么用，帮你搬东西，还会讲故事。你不用拿我，直接跟我说话就行。`; },
+  // Where something is, seen by the player: degrees to the left of straight ahead, from -180 to 180.
+  side(left) { const k = Math.abs(left); return k < 25 ? '正前方' : k > 140 ? '身后' : (left > 0 ? '左' : '右') + (k < 70 ? '前方' : '边'); },
+  // covers: a webcam does not see where a hand points, so the hand is held in front of what it means. A headset sees it.
+  aim(covers) { return covers ? '瞄准的办法是把手移到目标前面，手挡住谁就对准谁，会有一个红点' : '瞄准的办法是用拿着它的那只手指向目标，会有一个红点，变绿就对准了'; },
+  hit(tells) { return `打中了，${/冻/.test(tells || '') ? '它冻住了' : '有效果了'}。`; },
+  missed(covers) { return covers ? '没打中。把手移到它前面，看到绿点再来。' : '没打中。让红点落在它身上，变绿了再来。'; },
   making: '样子还在做，要几分钟，现在就能用。'
 };

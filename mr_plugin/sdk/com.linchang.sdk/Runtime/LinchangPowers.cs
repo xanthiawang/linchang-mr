@@ -11,7 +11,7 @@ namespace Linchang
     [Serializable] public class CardLock { public string key = ""; public CardInside inside = new CardInside(); }
     // start: how the hand makes a power with when "use" work: trigger, shake, swing, blow, eat, head, body or squeeze. See START in service/powers.py.
     /// The powers of one kind of prop. lock with an empty key means it is not locked.
-    [Serializable] public class PropCard { public string id = "", zh = "", model = "", tells = "", missing = ""; public List<Power> powers = new List<Power>(); public CardLock @lock = new CardLock(); }
+    [Serializable] public class PropCard { public string id = "", zh = "", model = "", tells = "", missing = ""; public bool edible; public List<Power> powers = new List<Power>(); public CardLock @lock = new CardLock(); }
     public class PowerShot { public int n; public Power p; public SceneThing from; public double x, y, z, dx, dy, dz, gone; public bool done; }
 
     public class Powers

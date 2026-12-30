@@ -18,11 +18,13 @@ CHAT = [('你好', 1), ('你好,你好。', 1), ('小临，你好', 1), ('谢谢
 NEAR = [{'id': 'cube_1', 'name': '红色方块', 'kind': 'object', 'words': ['红方块', '红色的']}, {'id': 'p1', 'name': '喇叭', 'kind': 'prop', 'words': []}]
 SAID = [('我想玩一个故事，帮小熊守住蜂蜜，。', 'world'), ('把小熊守住蜂蜜。', 'world'), ('机器人，帮我把桌上的红色方块拿过来给我，。', 'companion'), ('你去把红色方块搬到沙发上，', 'companion'), ('帮我把地上的红色方块收拾在桌子上，', 'companion'), ('就是我手指着的这个红色方块,帮我放在桌子上。', 'companion'), ('我松手了，喇叭怎么还粘在我手上？怎么放到桌子上啊', 'help put'), ('故事开始了吗？我现在该做什么', 'help goal'), ('故事呢？怎么什么都没有', 'help goal'),
         ('你好，你是谁？这里能干什么？', 'say'), ('那你能帮我干什么活?', 'say'), ('那我具体要怎么做？给我举个例子吧', 'say'), ('给我讲一个海灶的故事，', 'world')]
-LATER = [('我们来玩个故事吧，保护小恐龙的蛋', 'world'), ('机器人，把蓝色的递给我', 'companion'), ('你能帮我把红方块放到桌子上吗', 'companion'), ('喇叭放不下', 'help put'), ('怎么松开它', 'help put'), ('接下来要干嘛，我不知道', 'help goal'), ('这儿可以玩什么', 'say'), ('怎么没动静', 'help goal'), ('来一个会飞的机器人', ''), ('把方块放下', ''), ('讲故事的人是谁', '')]
+LATER = [('我们来玩个故事吧，保护小恐龙的蛋', 'world'), ('机器人，把蓝色的递给我', 'companion'), ('你能帮我把红方块放到桌子上吗', 'companion'), ('喇叭放不下', 'help put'), ('怎么松开它', 'help put'), ('接下来要干嘛，我不知道', 'help goal'), ('这儿可以玩什么', 'say'), ('怎么没动静', 'help goal'), ('来一个会飞的机器人', ''), ('把方块放下', 'companion'), ('讲故事的人是谁', '')]
 WISHED = [('我想要一个神奇的喇叭，对着谁吹，谁就会飘起来，', 1, '喇叭'), ('不是,我是要一个喇叭,拿在手里吹，吹一下红色的小人就飘起来，', 1, '喇叭'), ('我又严渴了，给我来杯奶茶，', 0, '奶茶'), ('我有点饿，来个汉堡吧', 0, '汉堡'), ('给我一把锤子，砸到谁谁就变小', 1, '锤子'), ('每次我拍手，就来一个星星', 0, None), ('如果分数到五分，就给我一个金币', 0, None), ('我一握拳，就来一个星星', 0, None)]
 def way(t):
     t = service.mend(t); q = {'companion': {'name': '小临', 'words': ['小林'], 'things': NEAR}, 'surfaces': [{'id': 'table_1', 'label': 'table'}, {'id': 'sofa_1', 'label': 'sofa'}]}; got = service.for_world(t, q) or service.for_help(t, q) or service.for_companion(t, q)
     return '' if not got else 'say' if not got['commands'] else ' '.join(v for v in (got['commands'][0]['op'], got['commands'][0].get('about')) if v)
+# 把方块放下 was first expected to be nobody's business. It is meant for the player's own hand when that holds something, else for the robot, which may be carrying the cube.
+got = service.for_world('把方块放下', {'holding': 'cube_1'}); assert got and got['commands'][0]['op'] == 'put', got
 bad = 0
 for name, cases in (('what the testers said', SAID), ('more of that kind', LATER)):
     wrong = [(t, way(t), w) for t, w in cases if way(t) != w]; bad += len(wrong); print(f'{name}: {len(cases) - len(wrong)} of {len(cases)}', *(f'\n   {x}' for x in wrong))

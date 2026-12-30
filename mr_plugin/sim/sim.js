@@ -236,13 +236,15 @@ let tale = null, lastGoal = ''; const said = [];
 let countedFrom = {}; const COUNTED = /^(used|hit|given|task|fed):/;
 async function startStory(url) { beginStory(await (await fetch(url)).json()); }
 // fresh: what the player has done counts from the beginning of each beat, so 用一次 means once more now.
+// The gatekeeper's first line is only written. On a slow network it was the first thing a new player heard, before the robot had said who it is.
+let opening = true;
 function beginStory(story) {
   said.length = 0; tale = new StoryEngine(story, {
     value(left) { if (COUNTED.test(left)) return (magic.counts[left] || 0) - (story.fresh ? countedFrom[left] || 0 : 0); if (/^(opened|had):/.test(left)) return magic.counts[left] || 0; const i = left.indexOf(':'), what = left.slice(0, i), name = left.slice(i + 1); return what === 'alive' ? alive(name) : what === 'state' ? (name === 'score' ? score : 0) : engine.counts[name] || 0; },
     info: (id, onTarget) => (onTarget ? MANIFEST.target_effects : MANIFEST.effects).find(e => e.id === id),
     act: a => a.op === 'look' ? fx.mood(a.color, a.text) : execute({ name: a.model, scale: 1, distance: 3, ...a, ...(a.op === 'remove' ? { op: 'remove_all' } : {}) }, null, null, true),
-    onBeat: b => { countedFrom = { ...magic.counts }; if (b.task && b.task.kind) { const g = byRole('goal'), m = g && middle(thing(g.id)); quest.start({ ...b.task, ...(b.task.kind === 'escort' && m ? { goal: { x: m.x + .5, z: m.z } } : {}) }, seconds()); } else quest.stop(); storyLine(b.text); speak(b.text); if (world && b.goal && b.goal !== lastGoal) botSay(b.goal + '。', false); lastGoal = b.goal; if (b.end) { fx.sound('good'); if (world) setTimeout(() => world && botSay(['lost', 'home', 'giveup'].includes(b.id) ? '没关系，说，再来一次，就能重玩。' : '故事讲完了。想再玩就说，再来一次，或者，讲一个新故事。'), 6000); } say(`剧情：${esc(b.title)}`, 'rule'); } });
-  tale.start(seconds());
+    onBeat: b => { countedFrom = { ...magic.counts }; if (b.task && b.task.kind) { const g = byRole('goal'), m = g && middle(thing(g.id)); quest.start({ ...b.task, ...(b.task.kind === 'escort' && m ? { goal: { x: m.x + .5, z: m.z } } : {}) }, seconds()); } else quest.stop(); storyLine(b.text); speak(b.text, !!world || !opening); if (world && b.goal && b.goal !== lastGoal) botSay(b.goal + '。', false); lastGoal = b.goal; if (b.end) { fx.sound('good'); if (world) setTimeout(() => world && botSay(['lost', 'home', 'giveup'].includes(b.id) ? '没关系，说，再来一次，就能重玩。' : '故事讲完了。想再玩就说，再来一次，或者，讲一个新故事。'), 6000); } say(`剧情：${esc(b.title)}`, 'rule'); } });
+  tale.start(seconds()); opening = false;
 }
 function storyLine(text) { said.push(text); if (said.length > 8) said.shift(); const b = tale.beat; $('story').innerHTML = `<b>${esc(tale.story.title)}　${esc(b.title)}</b><div class="line">${esc(tale.story.speaker_name)}：“${esc(text)}”</div>` + (b.goal ? `<div class="goal">${esc(b.goal)}</div>` : ''); }
 // The rules changed. The story moves at once; what the character says about this very rule comes from the language model a moment later.
@@ -316,10 +318,10 @@ let jumpStart = null;
 // ---------- talking to the service ----------
 let token = '';
 // What is true right now, in plain words, for questions such as 我拿到的是枪吗 or 蜜贼从哪边来. The service may answer from this and from nothing else.
-const sideOf = (x, z) => { const a = Math.atan2(-(x - EYE.x), -(z - EYE.z)) - yaw, k = Math.atan2(Math.sin(a), Math.cos(a)) * 180 / Math.PI; return Math.abs(k) < 25 ? '正前方' : Math.abs(k) > 140 ? '身后' : (k > 0 ? '左' : '右') + (Math.abs(k) < 70 ? '前方' : '边'); };
+const sideOf = (x, z) => { const a = Math.atan2(-(x - EYE.x), -(z - EYE.z)) - yaw, k = Math.atan2(Math.sin(a), Math.cos(a)) * 180 / Math.PI; return Guide.side(k); };
 function facts() {
   const out = [], mine = [...held.keys()], how = id => { const c = (props.get(id) || {}).card; return c && c.tells ? '，用法是' + Guide.use(c.tells, byHand()).replace(/。$/, '') : ''; }; out.push(mine.length ? `玩家手里拿着${mine.map(i => nameOf(i) + how(i)).join('和')}` : '玩家手里没有东西');
-  if (mine.length) out.push('瞄准的办法是把手移到目标前面，手挡住谁就对准谁，会有一个红点');
+  if (mine.length) out.push(Guide.aim(!!seen.webcam));
   if (world && tale) { out.push(`正在玩故事「${world.title}」，${world.premise}`, `玩家不是${world.speaker.name}，是来帮忙的人`, `${world.speaker.name}在${sideOf(dummy.position.x, dummy.position.z)}`, tale.beat.end ? '故事已经讲完了，说再来一次可以重玩' : '现在要做的是：' + tale.beat.goal); if (world.thief && world.thief.zh) out.push(flock.size ? `${world.thief.zh}正从${[...new Set([...flock.values()].filter(w => w.f.state === 'come').map(w => sideOf(w.f.x, w.f.z)))].join('和') || '远处'}飞来` : `${world.thief.zh}现在还没有来`, `赶走${world.thief.zh}，用道具对准它，或者用手拍它`); if (clues.length) out.push('读到的线索：' + clues.join('')); }
   else out.push('房间里有白色的帮手小临，还有一个红色的训练假人，可以拿它试道具，不危险', '现在没有在玩故事'); if (making) out.push('新故事正在编，还没好');
   for (const t of reachable().filter(t => !held.has(t.t.id)).slice(0, 9)) { const m = middle(t.t); out.push(`${t.name}在${sideOf(m.x, m.z)}${{ 'surface:table_1': '的桌子上', 'surface:sofa_1': '的沙发上', 'surface:floor_1': '的地上' }[standsOn(t.t)] || ''}${how(t.t.id)}`); } if (engine.rules.length) out.push('现在的规则：' + engine.rules.map(x => x.text).join('；')); return out.map(x => x.slice(0, 80));
@@ -474,7 +476,7 @@ function drawDot() {
   const on = [...someone(), ...thieves()].find(([, m]) => m.clone().sub(from).normalize().angleTo(dir) < .04), hit_ = Object.assign(new THREE.Raycaster(from, dir, .2, 8), { camera }).intersectObjects(pickable, true).find(x => { let q = x.object; while (q && q !== thing(id).object) q = q.parent; return !q; }); dot.position.copy(on ? on[1] : hit_ ? hit_.point : from.clone().addScaledVector(dir, Math.max(len, 3))); dot.scale.setScalar(.012 * Math.max(1, dot.position.distanceTo(camera.position)) * (on ? 1.7 : 1)); dot.material.color.set(on ? '#30d158' : '#ff3b30');
 }
 let hitWords = 0, missWords = 0;
-function afterShot(id, before) { setTimeout(() => { if ((magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0) > before) { if (!world && hitWords++ < 2) botSay(`打中了，${/冻/.test((props.get(id) || {}).card?.tells || '') ? '它冻住了' : '有效果了'}。`); } else if (missWords++ < 3) botSay('没打中。把手移到它前面，看到绿点再来。'); }, 1300); }
+function afterShot(id, before) { setTimeout(() => { if ((magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0) > before) { if (!world && hitWords++ < 2) botSay(Guide.hit((props.get(id) || {}).card?.tells)); } else if (missWords++ < 3) botSay(Guide.missed(!!seen.webcam)); }, 1300); }
 function drawRings() { for (const g of rings) { const near_ = hands.holds(g.side) ? '' : hands.reach(g.side), id = near_ === 'robot' ? '' : near_, t = id && thing(id); g.m.visible = !!t; if (id !== g.id) { g.id = id; if (id) fx.sound('near'); } if (!t) continue; g.m.position.copy(middle(t)); g.m.scale.setScalar(t.half * 1.35 * (1 + .04 * Math.sin(performance.now() / 160))); g.m.quaternion.copy(camera.quaternion); } }
 // The nearest thing whose surface is within reach of this point. A webcam only guesses how far away a hand is, so an error in that direction counts less.
 function inReach(point, grasp = false) {
@@ -659,7 +661,7 @@ const voice = new Voice(async (text, who) => { const r = await fetch('/v1/voice'
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => voice.wake(), true);
 if (window.linchangWeb) voice.other = window.linchangWeb.say;
 const showVoice = () => { $('voice').textContent = voice.on ? '声音开着' : '声音关着'; }; $('voice').addEventListener('click', e => { voice.toggle(); showVoice(); e.target.blur(); }); showVoice();
-function speak(text) { voice.say(text, { id: 'character', name: world ? world.speaker.name : tale ? tale.story.speaker_name : '守门人', look: world ? world.speaker.look : '', temper: world ? world.speaker.temper : '' }); speech.textContent = text; speech.hidden = false; speechUntil = performance.now() + 2600 + text.length * 190; }
+function speak(text, aloud = true) { if (aloud) voice.say(text, { id: 'character', name: world ? world.speaker.name : tale ? tale.story.speaker_name : '守门人', look: world ? world.speaker.look : '', temper: world ? world.speaker.temper : '' }); speech.textContent = text; speech.hidden = false; speechUntil = performance.now() + 2600 + text.length * 190; }
 function drawSpeech() { if (performance.now() > speechUntil) { speech.hidden = true; return; } const v = new THREE.Vector3(dummy.position.x, dummy.position.y + .78 * dummy.scale.y, dummy.position.z).project(camera); speech.style.display = v.z < 1 ? '' : 'none'; speech.style.left = Math.max(180, Math.min(innerWidth - 180, (v.x + 1) / 2 * innerWidth)) + 'px'; speech.style.top = Math.max(150, (1 - v.y) / 2 * innerHeight) + 'px'; }
 function botSay(text, log = true) { voice.say(text, { id: 'companion' }); bubble.textContent = text; bubble.hidden = false; bubbleUntil = performance.now() + 1800 + text.length * 160; if (log) say(`${esc(BOT.name)}：${esc(text)}`, 'bot'); }
 const botWire = () => ({ things: botScene().things.map(t => ({ id: t.id, name: t.name, kind: t.kind, on: t.on, held: t.held, at: [t.x, t.y, t.z] })), surfaces: surfaces.map(s => ({ id: s.id, label: s.label })), player: [EYE.x, 0, EYE.z], me: [bearer.x, 0, bearer.z], facts: ['玩家的分数是 ' + score, ...(tale && tale.beat.goal ? ['现在的目标：' + tale.beat.goal] : [])] });
