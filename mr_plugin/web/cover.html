@@ -4,40 +4,55 @@
 #cover .top{display:flex;justify-content:space-between;color:#8a8a8a;font-weight:700;font-size:14px;margin-bottom:clamp(28px,9vh,96px)}#cover .top a{color:#111;font-weight:400;text-decoration:none;border:1px solid #111;border-radius:99px;padding:3px 14px}
 #cover h1{font-weight:400;font-size:clamp(34px,7vw,62px);line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}#cover h1 mark{background:#FDDE03;padding:0 .12em}
 #cover p{margin:0 0 14px;max-width:34em}#cover .go{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 34px}
-#cover .go button{font:inherit;font-size:18px;padding:12px 26px;border-radius:99px;border:1.5px solid #111;background:#111;color:#fff;cursor:pointer}#cover .go button.second{background:#fff;color:#111}#cover .go button:disabled{opacity:.45;cursor:wait}
+#cover .go button{font:inherit;font-size:18px;padding:12px 26px;border-radius:99px;border:1.5px solid #111;background:#111;color:#fff;cursor:pointer}#cover .go button:disabled{opacity:.45;cursor:wait}
 #cover h2{font-size:14px;color:#8a8a8a;font-weight:700;margin:30px 0 10px}#cover .say{display:flex;flex-wrap:wrap;gap:8px}#cover .say span{border:1px solid #111;border-radius:99px;padding:4px 14px}
 #cover ul{margin:0;padding-left:1.1em}#cover li{margin:4px 0}#cover .small{color:#555;font-size:14px}
-#cover .code{display:flex;gap:10px;align-items:center;border:1px solid #111;border-radius:14px;padding:10px 10px 10px 16px;margin:10px 0}#cover .code code{flex:1;overflow-x:auto;white-space:nowrap;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
-#cover .pill{font:inherit;font-size:14px;padding:4px 14px;border-radius:99px;border:1px solid #111;background:#fff;color:#111;cursor:pointer;white-space:nowrap}#cover .pill[aria-pressed=true],#cover .pill.dark{background:#111;color:#fff}#cover ol{margin:0;padding-left:1.3em}#cover ol li{margin:8px 0}#brainsays{min-height:1.7em}
+#cover .box{border:1.5px solid #111;border-radius:22px;padding:20px 22px 16px;margin:22px 0 16px}#cover .box h2{color:#111;font-size:20px;font-weight:400;margin:0 0 4px}#cover .box p{margin:0 0 10px}
+#cover .code{display:flex;gap:10px;align-items:center;background:#f3f3f3;border-radius:14px;padding:10px 10px 10px 16px;margin:12px 0}#cover .code code{flex:1;overflow-x:auto;white-space:nowrap;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+#cover .pill,#ask .pill{font:inherit;font-size:14px;padding:4px 14px;border-radius:99px;border:1px solid #111;background:#fff;color:#111;cursor:pointer;white-space:nowrap}#cover .pill[aria-pressed=true]{background:#111;color:#fff}#cover .pill.dark,#ask .pill.dark{background:#111;color:#fff;font-size:16px;padding:8px 20px}
+#cover .bar{height:8px;border-radius:9px;background:#e6e6e6;overflow:hidden;margin:4px 0 8px}#cover .bar i{display:block;height:100%;width:0;background:#FDDE03}#brainsays:empty{display:none}#cover .box.on{border-color:#1d8a4a}
+#ask{border:1.5px solid #111;border-radius:22px;padding:26px 28px;max-width:440px;font:400 16px/1.7 Helvetica,"PingFang SC","Microsoft YaHei",sans-serif;color:#111}#ask::backdrop{background:rgba(0,0,0,.45)}#ask h2{font-weight:400;font-size:22px;margin:0 0 8px}#ask p{margin:0 0 18px}#ask div{display:flex;gap:10px;flex-wrap:wrap}#ask .pill{font-size:16px;padding:8px 20px}
 @media (max-width:820px){#hud{width:min(300px,78vw)!important;font-size:12px}#hud details,#hud p:nth-of-type(2){display:none}#log,#rules{display:none!important}#story{top:auto!important;bottom:84px;width:88vw!important}#bar{width:94vw!important}#bar button{padding:0 9px}}
 </style>
 <div id="cover"><div class="in">
 <div class="top"><span>临场 MR+AI</span><a href="https://github.com/xanthiawang/linchang-mr">GitHub</a></div>
 <h1>说一句话，<br><mark>它就到你手边。</mark></h1>
 <p>一个混合现实游戏的原型。你说想要什么，它就出现，真的能拿、能用。小机器人小临会告诉你怎么做，也能帮你搬东西、讲故事。</p>
-<div class="go"><button id="byhand" disabled>用手和说话玩</button><button id="bymouse" class="second" disabled>用鼠标和键盘玩</button></div>
+<div class="box" id="brain"><h2>先装上大模型，什么故事都能现编</h2>
+<p class="small">免费，在你自己的电脑上运行。下载 9.3 GB，只下一次。你的电脑是 <button class="pill" id="unix" aria-pressed="true">Mac 或 Linux</button> <button class="pill" id="windows" aria-pressed="false">Windows</button></p>
+<div class="code"><code id="line"></code><button class="pill dark" id="copy">复制</button></div>
+<p class="small"><span id="where">打开「终端」</span>，粘贴，按回车，就会连大模型一起装好。装的时候可以先玩，装好了这里自己接上。</p>
+<div class="bar" id="bar_" hidden><i id="part"></i></div><p id="brainsays" aria-live="polite"></p></div>
+<div class="go"><button id="byhand" disabled>用手和说话玩</button></div>
 <p class="small" id="loading">正在搭房间。</p>
 <h2>试着说</h2><div class="say"><span>来一把手枪</span><span>给我来杯奶茶</span><span>来一把会让人跳舞的手枪</span><span>小临，把红色方块放到沙发上</span><span>帮小熊守住蜂蜜</span><span>现在要干什么</span></div>
-<h2 id="brain">想让它现编故事</h2>
-<p>不装任何东西也能玩，故事从 21 个做好的里面挑。想要什么故事都能现编，就让你自己的电脑来跑大模型。免费，你的话交给自己电脑上的模型，不发到别的大模型那里。</p>
-<ol><li>你的电脑是 <button class="pill" id="unix" aria-pressed="true">Mac 或 Linux</button> <button class="pill" id="windows" aria-pressed="false">Windows</button></li>
-<li><span id="where">打开「终端」</span>，粘贴这一行，按回车。它会先告诉你要下载多大，你同意了才开始。<div class="code"><code id="line"></code><button class="pill" id="copy">复制</button></div></li>
-<li>看到「好了，大模型开着」以后回到这里，<button class="pill dark" id="connect">接上我的大模型</button>，浏览器问要不要允许时选允许。</li></ol>
-<p class="small" id="brainsays" aria-live="polite"></p>
-<ul class="small"><li>Mac 要苹果芯片和 16 GB 以上内存，24 GB 以上效果好。Windows 和 Linux 要 8 GB 以上显存的英伟达显卡，12 GB 以上效果好。</li><li>模型 5 到 9 GB，只下载一次。用 Chrome 或 Edge，Safari 不让网页连自己的电脑。</li><li>以后再玩，运行同一行，再点一次接上。脚本开的服务只有这个网页能用，关掉窗口就停。<a href="start.sh">先看看脚本写了什么</a>。</li></ul>
 <h2>用手</h2><ul><li>张开手盖住东西，出现黄圈时握拳，就拿起来了。</li><li>枪扣食指，铃铛摇一摇，魔法棒挥一下，喝的送到嘴边。</li><li>甩出去松手是不要了，停在桌子前松手是放下。</li></ul>
-<h2>说明</h2><ul class="small"><li>用手玩需要摄像头和麦克风，建议用电脑上的 Chrome。画面只在你的浏览器里处理，不上传。</li><li>听你说话用的是浏览器自带的语音识别，Chrome 会把声音发给 Google 识别。不想这样就用键盘打字。</li><li>没接上大模型的时候，听得懂常见说法。新东西先用简单形状代替。会画图、会做立体模型的完整版见 GitHub。</li></ul>
+<h2>说明</h2><ul class="small"><li>现在的网页是给电脑用的。戴着 PICO 头显直接进去玩的版本还没有做。</li><li>跑大模型要苹果芯片、24 GB 内存的 Mac，或者有 12 GB 显存英伟达显卡的电脑。16 GB 内存也能装，会慢。用 Chrome 或 Edge，Safari 不让网页连自己的电脑。</li><li>你的话交给自己电脑上的模型，不发到别的大模型那里。那一行开的服务只有这个网页能用，关掉终端窗口就停。以后再玩，运行同一行，不会再下载。<a href="start.sh">先看看它写了什么</a>。</li><li>用手玩需要摄像头和麦克风，建议用电脑上的 Chrome。画面只在你的浏览器里处理，不上传。没有摄像头也能进，说话或者打字，让小临帮你拿。</li><li>听你说话用的是浏览器自带的语音识别，Chrome 会把声音发给 Google 识别。不想这样就用键盘打字。</li><li>没装大模型的时候，听得懂常见说法。新东西先用简单形状代替。会画图、会做立体模型的完整版见 GitHub。</li></ul>
 </div></div>
+<dialog id="ask"><h2>还没装大模型</h2><p>现在进去也能玩，但是故事只能从 21 个做好的里面挑，不能现编。</p><div><button class="pill dark" id="install">先装大模型</button><button class="pill" id="plain">直接玩</button></div></dialog>
 <script type="module">
-const $ = id => document.getElementById(id), web = window.linchangWeb, go = hands => { $('cover').remove(); window.sim.voice.wake(); if (hands) $('hands').click(); else window.sim.introduce(); };
-const room = setInterval(() => { if (!window.sim) return; clearInterval(room); $('byhand').disabled = $('bymouse').disabled = false; $('loading').textContent = '房间好了，可以进去。听懂你说话的部分还在后台准备，十几秒就好。'; }, 100);
+const $ = id => document.getElementById(id), web = window.linchangWeb, go = () => { $('cover').remove(); window.sim.voice.wake(); $('hands').click(); };
+const room = setInterval(() => { if (!window.sim) return; clearInterval(room); $('byhand').disabled = false; $('loading').textContent = '房间好了，可以进去。听懂你说话的部分还在后台准备，十几秒就好。'; }, 100);
 web.load().then(() => { const l = $('loading'); if (l) l.textContent = '都准备好了。'; }, e => { const l = $('loading'); if (l) l.textContent = '听懂说话的部分没有准备好：' + e.message + '。刷新一下再试。'; }); web.see().catch(() => {});
-const LINES = { unix: 'curl -fsSL https://xanthiawang.github.io/linchang-mr/start.sh | sh', windows: 'irm https://xanthiawang.github.io/linchang-mr/start.ps1 | iex' }, WHY = { browser: '这个浏览器还不支持，请换成新版的 Chrome 或 Edge。', denied: '浏览器记住了不允许。点地址栏左边的图标，把「本地网络」或「此设备上的应用」改成允许，再刷新。', nomodel: '找到了 Ollama，但里面没有合适的模型。请运行上面那一行，它会下载。', absent: '没有找到开着的大模型。确认上面那一行运行到了「好了，大模型开着」，窗口没有关。' };
+const LINES = { unix: 'curl -fsSL https://xanthiawang.github.io/linchang-mr/start.sh | sh', windows: 'irm https://xanthiawang.github.io/linchang-mr/start.ps1 | iex' };
 const system = k => { for (const i of ['unix', 'windows']) $(i).setAttribute('aria-pressed', i === k); $('line').textContent = LINES[k]; $('where').textContent = k === 'unix' ? '打开「终端」' : '打开「PowerShell」'; }; system(/Windows/.test(navigator.userAgent) ? 'windows' : 'unix'); $('unix').onclick = () => system('unix'); $('windows').onclick = () => system('windows');
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('line').textContent); $('copy').textContent = '复制好了'; } catch { getSelection().selectAllChildren($('line')); $('copy').textContent = '已选中'; } setTimeout(() => $('copy') && ($('copy').textContent = '复制'), 1800); };
-const joined = m => { $('brainsays').textContent = `接上了，用的是 ${m}。进去说「讲一个会飞的图书馆的故事」，约半分钟就编好。`; $('connect').textContent = '已接上'; $('connect').disabled = true; };
-$('connect').onclick = async () => { $('brainsays').textContent = '正在找你电脑上的大模型。'; const r = await web.connect(); if (!$('brainsays')) return; r.model ? joined(r.model) : $('brainsays').textContent = WHY[r.why] || WHY.absent; };
-// Somebody who has done this before is joined without a question, if the browser still allows it.
-let before = ''; try { before = localStorage.getItem('linchang_model'); } catch { /* not kept */ } if (before) web.connect(true).then(r => r.model && $('brainsays') && joined(r.model));
-$('byhand').addEventListener('click', () => go(true)); $('bymouse').addEventListener('click', () => go(false));
+// The cover may be gone when the model arrives, because one can play meanwhile: then the robot says so.
+const tell = (text, part = null) => { const p = $('brainsays'); if (!p) return; p.textContent = text; $('bar_').hidden = part === null; $('part').style.width = Math.round((part || 0) * 100) + '%'; };
+const joined = () => { if ($('brain')) { $('brain').classList.add('on'); tell('大模型接上了。进去说「讲一个会飞的图书馆的故事」，约半分钟就编好。'); } else window.sim.botSay('大模型接上了。现在想听什么故事，我都能现编。'); };
+const SAY = { browser: '这个浏览器还不支持，请换成新版的 Chrome 或 Edge。', denied: '浏览器记住了不允许。点地址栏左边的图标，把访问这台设备上的应用改成允许，再刷新。', unasked: '刚才没有选允许。再点一次「复制」，浏览器问的时候选允许。', absent: '等你在终端里运行那一行。运行以后，浏览器会问能不能访问这台设备上的应用，选允许，这里就会显示下载到哪了。' };
+let looking = false; const wait = ms => new Promise(ok => setTimeout(ok, ms));
+async function look() {
+  if (looking || web.model) return; looking = true;
+  for (let n = 0; n < 5000; n++) {
+    const r = await web.connect(); if (r.model) { joined(); break; } if (r.why !== 'loading') { tell(SAY[r.why] || SAY.absent); if (r.why !== 'absent') break; await wait(3000); continue; }
+    try { await web.follow((part, there, all) => tell(`正在下载大模型，${Math.floor(part * 100)}%，${(there / 1e9).toFixed(1)} GB / ${(all / 1e9).toFixed(1)} GB。可以先进去玩。`, part)); } catch { await wait(3000); }
+  }
+  looking = false;
+}
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('line').textContent); $('copy').textContent = '复制好了'; } catch { getSelection().selectAllChildren($('line')); $('copy').textContent = '已选中'; } setTimeout(() => $('copy') && ($('copy').textContent = '复制'), 2500); tell(SAY.absent); look(); };
+// The script opens this page with #ready when it has not been open. Somebody who has done this before is joined without a question, if the browser still allows it.
+let before = ''; try { before = localStorage.getItem('linchang_model'); } catch { /* not kept */ } if (location.hash === '#ready') look(); else if (before) web.connect(true).then(r => r.model ? joined() : r.why === 'absent' && (tell('大模型现在没有开。再运行一次那一行就行，不会重新下载。'), look()));
+// Without a model the stories are the prepared ones. That is said before somebody goes in, once.
+$('byhand').addEventListener('click', () => { if (web.model || looking || sessionStorage.getItem('linchang_plain')) go(); else $('ask').showModal(); });
+$('install').onclick = () => { $('ask').close(); $('brain').scrollIntoView({ block: 'center' }); $('copy').click(); }; $('plain').onclick = () => { try { sessionStorage.setItem('linchang_plain', '1'); } catch { /* asked again */ } $('ask').close(); go(); };
 </script>

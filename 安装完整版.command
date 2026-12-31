@@ -4,7 +4,6 @@
 # 东西都装在这个文件夹里，另外两样装在系统的老地方：Ollama 和它的模型，以及语音识别的模型。可以反复运行，装过的会跳过。
 set -e; cd "${0:A:h}"
 say() { print -r -- "$*" }; stop() { say ''; say "没有装完：$*"; exit 1 }
-ask() { [ "${LINCHANG_YES:-}" = 1 ] && return 0; local a; read -r "a?$1 继续就按回车，不要就输入 n：" < /dev/tty || return 1; [[ "$a" != [nN]* ]] }
 
 [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] || stop '完整版要苹果芯片的 Mac。别的电脑请用网页版。'
 MEMORY=$(($(sysctl -n hw.memsize) / 1073741824)); [ $MEMORY -ge 24 ] || say "这台 Mac 有 ${MEMORY} GB 内存，建议 24 GB 以上，回答可能很慢。"
@@ -18,10 +17,11 @@ NEED=(); NEW=0
 [ -d $HEARD ] || { NEED+=('语音识别模型 whisper-large-v3-turbo，1.6 GB'); NEW=$((NEW + 2)) }
 [ -x .asr/bin/python ] || { NEED+=('Python 3.12 和运行库，装好约 1.1 GB'); NEW=$((NEW + 2)) }
 [ -d node_modules/three/build ] || NEED+=('three.js，装好 22 MB')
+VOICE=${LINCHANG_VOICE:-1}; [ -f local/tts_model/model.safetensors ] && VOICE=0; [ $VOICE = 0 ] || { NEED+=('自然人声 Qwen3-TTS，3.4 GB'); NEW=$((NEW + 4)) }
 if [ $#NEED -gt 0 ]; then
   say '要装的东西：'; for n in $NEED; do say "  $n"; done
   FREE=$(df -Pk "$HOME" | awk 'NR==2 {printf "%d", $4 / 1048576}'); [ $FREE -ge $((NEW + 5)) ] || stop "硬盘只剩 ${FREE} GB，至少要 $((NEW + 5)) GB。"
-  ask '' || { say '好，什么都没有动。'; exit 0 }
+  say '现在开始装。不想装了就按 Control 加 C。'
 fi
 
 # ---------- Python 和运行库 ----------
@@ -44,10 +44,9 @@ if [ -z "$OLLAMA" ]; then say '装 Ollama。'; curl -fsSL https://ollama.com/ins
 curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1 || { open -a Ollama; for i in {1..60}; do sleep 0.5; curl -fsS -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; done }
 "$OLLAMA" list 2>/dev/null | grep -q "^$MODEL" || "$OLLAMA" pull $MODEL || stop '大模型没有下载完，再运行一次会接着下。'
 
-# ---------- 自然人声，可以不装 ----------
-if [ ! -f local/tts_model/model.safetensors ] && [ "${LINCHANG_VOICE:-ask}" != 0 ]; then
-  say '还可以装自然人声 Qwen3-TTS，3.4 GB。不装就用 Mac 自带的声音。'
-  if ask ''; then python_in .tts mlx-audio==0.6.13; .asr/bin/hf download mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit --local-dir local/tts_model >/dev/null || say '人声模型没有下载完，先用自带的声音。再运行一次会接着下。'; fi
+# ---------- 自然人声，不想要就在命令前加 LINCHANG_VOICE=0 ----------
+if [ $VOICE != 0 ]; then
+  say '装自然人声。'; python_in .tts mlx-audio==0.6.13; .asr/bin/hf download mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit --local-dir local/tts_model >/dev/null || say '人声模型没有下载完，先用自带的声音。再运行一次会接着下。'
 fi
 
 say ''; say '装好了。以后双击「启动MR模拟房间.command」就能玩。'
