@@ -22,8 +22,8 @@ PARTICLES = {'none': '没有', 'snow': '雪', 'rain': '雨', 'embers': '火星',
 FLOORS = {'none': '原来的地面', 'grass': '草地', 'sand': '沙滩', 'water': '水面', 'stone': '石板', 'snow': '雪地', 'wood': '木板', 'lava': '岩浆'}
 ASKS = re.compile(r'(?:讲|编|说|写)(?:一?[个段]|点)?.{0,16}(?:故事|剧情|童话)(?!的人|的是)|(?:来|生成|做|开始|换|玩|演|进入|创造|造|想要).{0,16}(?:故事|剧情|冒险|世界|副本|关卡|童话|探险)(?:吧|了|好吗)?$')
 # 帮小熊守住蜂蜜, 护送小企鹅回家: a task for somebody who is not in the room asks for a story as well. Not when the player is in one, and not with the room's own things.
-TASKS = re.compile(r'^(?:小临)?(?:我想|我要|我们|一起|来|快)*(?:帮(?!我|忙).{1,8}?(?:守住|守护|守着|保护|保住|看住|赶走|抵挡|找回|找到|破案|解谜|回家|逃出)(?!.{0,6}(?:方块|假人)).{0,12}|(?:护送|护着).{2,14}|(?:送|带|陪).{2,8}(?:回家|回到.{1,6}|去.{1,6}|逃出.{1,6}|离开.{0,6})|(?:保护|守护|守住).{2,12})(?:吧|好吗|好不好)?$')
-OWN = re.compile(r'方块|假人|小临|道具|规则|分数|桌|沙发|地上|地板|墙|它|这个|那个|送我|带我|陪我')
+TASKS = re.compile(r'^(?:沐沐)?(?:我想|我要|我们|一起|来|快)*(?:帮(?!我|忙).{1,8}?(?:守住|守护|守着|保护|保住|看住|赶走|抵挡|找回|找到|破案|解谜|回家|逃出)(?!.{0,6}(?:方块|假人)).{0,12}|(?:护送|护着).{2,14}|(?:送|带|陪).{2,8}(?:回家|回到.{1,6}|去.{1,6}|逃出.{1,6}|离开.{0,6})|(?:保护|守护|守住).{2,12})(?:吧|好吗|好不好)?$')
+OWN = re.compile(r'方块|假人|沐沐|道具|规则|分数|桌|沙发|地上|地板|墙|它|这个|那个|送我|带我|陪我')
 NOT_NOW = re.compile(r'每次|每当|每隔|如果|只要|就')
 LEAVE = re.compile(r'^(?:结束|退出|停止|关掉|不玩)(?:这个|这段)?(?:故事|剧情|冒险|世界)了?$|^回到(?:原来的|现实)')
 clean = lambda v, n: re.sub(r'[\x00-\x1f{}<>*#"“”]', '', str(v or '')).strip()[:n]
@@ -331,7 +331,7 @@ def wanted(text, inside=False):
     """'make' when the sentence asks for a story, 'leave' when it ends one, else ''. inside: the player is in a story, so a task is part of it."""
     t = re.sub(r'[\s，。！？、,.!?~]+', '', text or ''); t = re.sub(r'^把(?=.{1,8}(?:守住|守护|保护好))', '帮', t); parts = [re.sub(r'[\s、~]+', '', p) for p in re.split(r'[，。！？,.!?]', text or '') if p.strip()]
     if not inside and len(parts) > 1 and not NOT_NOW.search(t) and any(re.search(r'(?:想|要|来|玩|讲|听|给).{0,6}(?:故事|剧情|冒险)', p) for p in parts) and not re.search(r'呢|怎么|开始了|没有', t): return 'make'
-    return 'leave' if LEAVE.search(t) else 'make' if not NOT_NOW.search(t) and (ASKS.search(t) or not inside and TASKS.search(t) and not OWN.search(re.sub('^小临', '', t))) else ''
+    return 'leave' if LEAVE.search(t) else 'make' if not NOT_NOW.search(t) and (ASKS.search(t) or not inside and TASKS.search(t) and not OWN.search(re.sub('^沐沐', '', t))) else ''
 
 
 def order(world, forge):
@@ -350,7 +350,7 @@ def order(world, forge):
 
 # ---------- stories that have been played ----------
 AGAIN = re.compile(r'(?:再|重新|重)(?:玩|来|讲|演|看|开始|进)(?:一?[次遍回]|(?=[^个段]))|重玩|重来|重新开始$|从头(?:再?来|再?玩|开始)|(?:上一?次|上一?个|刚才|之前|以前|昨天|玩过)的?.{0,12}(?:故事|剧情|冒险|世界)')
-FILLER = re.compile(r'我|还|也|再|重新|重玩|重来|从头|继续|玩过|玩|来|讲|演|看|开始|进入|进|回到|打开|我想|想要|我要|想|要|给我|帮我|一次|一遍|一回|次|遍|回|上一个|上一|上|刚才|之前|以前|昨天|那个|这个|那段|这段|那|这|的|个|故事|剧情|冒险|世界|关于|有关|吧|了|吗|呢|啊|好|小临')
+FILLER = re.compile(r'我|还|也|再|重新|重玩|重来|从头|继续|玩过|玩|来|讲|演|看|开始|进入|进|回到|打开|我想|想要|我要|想|要|给我|帮我|一次|一遍|一回|次|遍|回|上一个|上一|上|刚才|之前|以前|昨天|那个|这个|那段|这段|那|这|的|个|故事|剧情|冒险|世界|关于|有关|吧|了|吗|呢|啊|好|沐沐')
 
 
 def again(text, told, inside):

@@ -178,7 +178,7 @@ def plan(text, manifest, state, pointing=None, surfaces=None, place=None, no_fas
             if c.get('model') and not near or not c.get('model') and c.get('name') in quick.NAMES: c['model'] = ''; c['name'] = 'new_' + hashlib.sha1(m[2].encode()).hexdigest()[:6]
             if not aside: c['on_collect'] = {'effect': ''}
     result = check(raw, manifest, lib, pointing, surfaces, place, active)
-    plain = re.fullmatch(r'(?:小临)?(?:我|给我|帮我|想要?|要|需要|来|做|造|变出?|生成|创建)+(.{1,10})', quick.normalise(text)) if not m else None
+    plain = re.fullmatch(r'(?:沐沐)?(?:我|给我|帮我|想要?|要|需要|来|做|造|变出?|生成|创建)+(.{1,10})', quick.normalise(text)) if not m else None
     if plain and powers.shape_of(plain[1]) and re.search(r'要|来|做|造|变|生成|创建', text) and not is_effect(plain[1], manifest): m = re.fullmatch(r'(一)?(.+)', '一' + plain[1])                    # 我想要手枪, without a number
     if m and not result['commands'] and manifest.get('allow_spawn', True):
         # A plain wish for one or more things is carried out even when the model hesitates over what the thing could do.
@@ -206,13 +206,13 @@ def plain_words(say):
 
 # 我想要一个神奇的喇叭，对着谁吹，谁就会飘起来: a wish for a thing with a description, no standing rule.
 # What stands before the wish may not make it a rule: 每次我拍手就来一个星星, 碰到假人的时候来一个幽灵.
-WISH = re.compile(r'^(?:(?!每|只要|一旦|如果|要是|假如|时候|就)[^，。,]){0,8}?(?:[，。,]\s*)?(?:不是?[，。,]\s*)?(?:小临|机器人)?[，。,]?\s*(?:我)?(?:是)?(?:想要|想|要|需要|给我|来|变|做|造|弄|有没有)(?!每)[^，。,]{0,3}?(?:[一两二三四五六七八九十]|\d)?(?:个|把|只|瓶|根|支|顶|双|件|块|面|盏|杯|台|辆|条|颗|朵|架|本|盒|罐|张|碗)(?!.{0,14}(?:每次|每当|每隔|如果|只要))')
+WISH = re.compile(r'^(?:(?!每|只要|一旦|如果|要是|假如|时候|就)[^，。,]){0,8}?(?:[，。,]\s*)?(?:不是?[，。,]\s*)?(?:沐沐|机器人)?[，。,]?\s*(?:我)?(?:是)?(?:想要|想|要|需要|给我|来|变|做|造|弄|有没有)(?!每)[^，。,]{0,3}?(?:[一两二三四五六七八九十]|\d)?(?:个|把|只|瓶|根|支|顶|双|件|块|面|盏|杯|台|辆|条|颗|朵|架|本|盒|罐|张|碗)(?!.{0,14}(?:每次|每当|每隔|如果|只要))')
 # The model likes to promise: 好的，让我们开始这个故事吧. Without a command nothing happens, so that must not be said.
 PROMISE = re.compile(r'好的|马上|开始|我会|我来|帮你|给你|已经?|正在|为你|没问题|可以的|生成|执行')
 USE_IT = re.compile(r'(?:开火|发射|开枪|开炮|射击?|用它|用一下|使用|启动|打开它|吹|敲|挥|喝了?它?|吃了?它?|穿上|戴上|快用)(?:一下|吧|它|这个)*')
 
 
-PUT_IT = re.compile(r'(?:小临)?(?:我)?(?:想)?(?:把)?(?:它|这个|这把|这)?.{0,5}?(?:放下|放开|松手|松开|扔掉|扔了|丢掉|丢了|不要了|不想要了|收起来)(?:它|这个|吧|了|.{0,4})?')
+PUT_IT = re.compile(r'(?:沐沐)?(?:我)?(?:想)?(?:把)?(?:它|这个|这把|这)?.{0,5}?(?:放下|放开|松手|松开|扔掉|扔了|丢掉|丢了|不要了|不想要了|收起来)(?:它|这个|吧|了|.{0,4})?')
 
 
 def is_effect(words, manifest): return any(w.split('=')[0] in words for e in manifest.get('effects', []) if isinstance(e, dict) for w in e.get('words') or [])
@@ -244,7 +244,7 @@ def for_companion(text, q):
     """The command for a sentence that is meant for the companion, or None. Quick orders already carry their steps."""
     who = q.get('companion')
     if not isinstance(who, dict) or not isinstance(who.get('name'), str): return None
-    who = {'name': companion.word(who['name'], 8), 'words': [companion.word(w, 8) for w in (who.get('words') or [])[:8]] + ['小机器人', '机器人'], 'asked': who.get('asked') is True, 'recent': who.get('recent') is True,
+    who = {'name': companion.word(who['name'], 8), 'words': [companion.word(w, 8) for w in (who.get('words') or [])[:16]] + ['小机器人', '机器人'], 'asked': who.get('asked') is True, 'recent': who.get('recent') is True,
            'things': [{'id': companion.word(t.get('id')), 'name': companion.called(companion.word(t.get('name'))), 'kind': companion.word(t.get('kind')), 'words': [companion.word(w) for w in (t.get('words') or [])[:6]] + quick.NAMES.get(companion.word(t.get('name')), [])[1:6]} for t in (who.get('things') or [])[:40] if isinstance(t, dict)]}
     pointing, surfaces, _ = clean_context(q.get('pointing'), q.get('surfaces'), q.get('place'))
     said = companion.addressed(text, who, pointing)
@@ -255,7 +255,7 @@ def for_companion(text, q):
 
 
 # 来一把冰冻枪, 给我两瓶药水. The measure word shows that it is a thing: not 场 (雨) or 点 (音乐).
-ONE_THING = re.compile(r'(?:小临)?(?:我|你|给我|帮我|能不能|可不可以|可以|能|想要?|要|需要|再|来|变出?|生成|创建|创造|制作|召唤|做|造|弄|搞|整|拿|放)+?(?:出)?([一二两三四五六七八九十]|\d{1,2})(?:个|把|只|瓶|根|支|顶|双|件|块|面|盏|杯|台|部|辆|条|颗|朵|架|枚|副|本|盒|罐|串|张|座)(.{1,24})')
+ONE_THING = re.compile(r'(?:沐沐)?(?:我|你|给我|帮我|能不能|可不可以|可以|能|想要?|要|需要|再|来|变出?|生成|创建|创造|制作|召唤|做|造|弄|搞|整|拿|放)+?(?:出)?([一二两三四五六七八九十]|\d{1,2})(?:个|把|只|瓶|根|支|顶|双|件|块|面|盏|杯|台|部|辆|条|颗|朵|架|枚|副|本|盒|罐|串|张|座)(.{1,24})')
 
 
 def attach_jobs(result, text):
@@ -284,7 +284,7 @@ def respond(q, text, timing, t0):
     timing.update(took); true = answer.facts(q)
     if true and answer.only_asks(text): result['commands'] = [c for c in result['commands'] if c['op'] != 'spawn']
     if true and not result['commands'] and not took.get('fast') and (answer.asked(text) or PROMISE.search(result['say']) or '没' in result['say']) and not any(w in result['say'] for w in ('规则', '撤销')):
-        t1 = time.perf_counter(); who = companion.word((q.get('companion') or {}).get('name'), 8) or '小临'
+        t1 = time.perf_counter(); who = companion.word((q.get('companion') or {}).get('name'), 8) or '沐沐'
         try: said = answer.answer(text, true, who)
         except OSError: said = answer.simple(text, true)
         timing['answer_ms'] = round((time.perf_counter() - t1) * 1000); result['say'] = said or result['say']

@@ -49,9 +49,11 @@ window.linchangWeb = (() => {
       if (performance.now() - shown > 300 && parts.size) { shown = performance.now(); const all = [...parts.values()].reduce((a, [c, t]) => [a[0] + c, a[1] + t], [0, 0]); tell(all[0] / all[1], ...all); } }
   }
   // ---------- hearing: the browser's own speech recognition. It must not hear the page itself, so it pauses while somebody in the game speaks. ----------
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let run = null, wanted = null;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let run = null, wanted = null, failed = 0;
   const start = () => { if (!SR || run || !wanted || wanted.busy()) return; const r = run = new SR(); r.lang = 'zh-CN'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; r.onspeechstart = () => wanted && wanted.start && wanted.start();
-    r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''); if (wanted && !wanted.busy()) wanted.text(t); }; r.onerror = e => { if (e.error === 'not-allowed' && wanted) { const w = wanted; wanted = null; w.refused && w.refused(); } }; r.onend = () => { run = null; if (wanted && wanted.always) setTimeout(start, 150); else if (wanted && wanted.end) wanted.end(); }; try { r.start(); } catch { run = null; } };
+    r.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(''); failed = 0; if (wanted && !wanted.busy()) wanted.text(t); }; r.onerror = e => {
+      // Some browsers have the interface but nobody behind it: then it fails every time.
+      if (['network', 'service-not-allowed', 'language-not-supported'].includes(e.error)) failed++; if ((['not-allowed', 'service-not-allowed', 'language-not-supported'].includes(e.error) || failed > 2) && wanted) { const w = wanted; wanted = null; w.refused && w.refused(); } }; r.onend = () => { run = null; if (wanted && wanted.always) setTimeout(start, 150); else if (wanted && wanted.end) wanted.end(); }; try { r.start(); } catch { run = null; } };
   setInterval(() => { if (wanted && wanted.always) { if (wanted.busy() && run) run.abort(); else start(); } }, 300);
   // ---------- hands and face ----------
   let eyes = null; const JOINTS = [0, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20];

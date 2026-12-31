@@ -14,6 +14,7 @@ import { loadShapes, buildShape } from './shapes.js';
 import { Voice } from './voice.js';
 import { Guide } from './guide.js';
 import { Ear } from './ear.js';
+import { Headset, headsetHere, handShape } from './xr.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('view');
@@ -323,10 +324,10 @@ function facts() {
   const out = [], mine = [...held.keys()], how = id => { const c = (props.get(id) || {}).card; return c && c.tells ? '，用法是' + Guide.use(c.tells, byHand()).replace(/。$/, '') : ''; }; out.push(mine.length ? `玩家手里拿着${mine.map(i => nameOf(i) + how(i)).join('和')}` : '玩家手里没有东西');
   if (mine.length) out.push(Guide.aim(!!seen.webcam));
   if (world && tale) { out.push(`正在玩故事「${world.title}」，${world.premise}`, `玩家不是${world.speaker.name}，是来帮忙的人`, `${world.speaker.name}在${sideOf(dummy.position.x, dummy.position.z)}`, tale.beat.end ? '故事已经讲完了，说再来一次可以重玩' : '现在要做的是：' + tale.beat.goal); if (world.thief && world.thief.zh) out.push(flock.size ? `${world.thief.zh}正从${[...new Set([...flock.values()].filter(w => w.f.state === 'come').map(w => sideOf(w.f.x, w.f.z)))].join('和') || '远处'}飞来` : `${world.thief.zh}现在还没有来`, `赶走${world.thief.zh}，用道具对准它，或者用手拍它`); if (clues.length) out.push('读到的线索：' + clues.join('')); }
-  else out.push('房间里有白色的帮手小临，还有一个红色的训练假人，可以拿它试道具，不危险', '现在没有在玩故事'); if (making) out.push('新故事正在编，还没好');
+  else out.push('房间里有白色的帮手沐沐，还有一个红色的训练假人，可以拿它试道具，不危险', '现在没有在玩故事'); if (making) out.push('新故事正在编，还没好');
   for (const t of reachable().filter(t => !held.has(t.t.id)).slice(0, 9)) { const m = middle(t.t); out.push(`${t.name}在${sideOf(m.x, m.z)}${{ 'surface:table_1': '的桌子上', 'surface:sofa_1': '的沙发上', 'surface:floor_1': '的地上' }[standsOn(t.t)] || ''}${how(t.t.id)}`); } if (engine.rules.length) out.push('现在的规则：' + engine.rules.map(x => x.text).join('；')); return out.map(x => x.slice(0, 80));
 }
-const spokenWords = () => [...new Set([...(world ? [world.speaker.name, world.thief && world.thief.zh, ...world.things.map(t => t.card.zh)] : []), ...[...props.keys()].map(nameOf), '手枪', '机器人'])].filter(w => w && /^[\u4e00-\u9fff]{2,8}$/.test(w));
+const spokenWords = () => [...new Set([...(world ? [world.speaker.name, world.thief && world.thief.zh, ...world.things.map(t => t.card.zh)] : []), ...[...props.keys()].map(nameOf), '手枪', '机器人', BOT.name])].filter(w => w && /^[\u4e00-\u9fff]{2,8}$/.test(w));
 // An answer to the player: said aloud by the companion, and written down.
 function tell(text, cls = '') { if (cls) say(esc(text), cls); botSay(text, !cls); }
 function say(html, cls = '') { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; $('log').prepend(d); }
@@ -612,7 +613,7 @@ function fall(dt) {
 }
 
 // ---------- the companion: a small robot in the room, driven by companion.js ----------
-const BOT = { name: '小临', words: ['小林', '小玲', '小灵', '小凌', '晓琳'] }; const BLACK = new THREE.MeshStandardMaterial({ color: '#17181c', roughness: 0.4 }), WHITE = new THREE.MeshStandardMaterial({ color: '#f4f3ee', roughness: 0.55 });
+const BOT = { name: '沐沐', words: ['木木', '木暮', '暮暮', '慕慕', '目目', '穆穆', '牧牧', '睦睦', '姆姆', '步步', 'MuMu', 'mumu', 'Mumu', 'MUMU'] }; const BLACK = new THREE.MeshStandardMaterial({ color: '#17181c', roughness: 0.4 }), WHITE = new THREE.MeshStandardMaterial({ color: '#f4f3ee', roughness: 0.55 });
 const bot = new THREE.Group(); scene.add(bot); const botParts = {};
 { const add = (name, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); bot.add(m); return botParts[name] = m; };
   add('body', new THREE.CapsuleGeometry(0.12, 0.13, 8, 20), WHITE, 0, 0, 0); const head = add('head', new THREE.SphereGeometry(0.125, 28, 20), WHITE, 0, 0.24, 0); head.scale.set(1.12, 0.92, 0.98); add('face', new THREE.SphereGeometry(0.112, 28, 20, Math.PI * 1.2, Math.PI * 0.6, Math.PI * 0.32, Math.PI * 0.36), BLACK, 0, 0.24, -0.018).scale.set(1.12, 0.95, 1.06);
@@ -686,8 +687,8 @@ const cards = new Map(); let lastSaid = '';
 function magicScene() { const s = botScene(); for (const t of s.things) { const p = props.get(t.id); t.card = p && p.card || null; t.open = !!(p && p.open); if (t.id === 'dummy_1') t.r = 0.2 * dummy.scale.x; } for (const w of flock.values()) if (w.f.state === 'come') s.things.push({ id: w.f.id, name: world.thief.zh, kind: 'foe', x: w.g.position.x, y: w.g.position.y, z: w.g.position.z, half: .15, r: .17, held: '', card: null }); return s; }
 // Asks what a new prop does. The answer comes some seconds later, long before a new model is finished, so the placeholder already works.
 // Within the reach of an arm, a little below the eyes. A thing the player asked for waits there until it is taken, and comes along when the player walks or turns.
-const offers = new Map(); const byHand = () => camOn || !!(seen.left || seen.right); let lessons = 0, nagged = 0;
-function nearSpot(i, n) { const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(-f.z, 0, f.x); const p = EYE.clone().addScaledVector(f, .78).addScaledVector(r, .1 + (i - (n - 1) / 2) * .34); p.x = Math.max(-1.8, Math.min(1.8, p.x)); p.z = Math.max(-1.6, p.z); p.y = EYE.y - .5; return p; }
+const offers = new Map(); const byHand = () => camOn || headset.on || !!(seen.left || seen.right); let lessons = 0, nagged = 0;
+function nearSpot(i, n) { const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(-f.z, 0, f.x); if (headset.on) return EYE.clone().addScaledVector(f, .46).addScaledVector(r, .12 + (i - (n - 1) / 2) * .26).setY(EYE.y - .38); const p = EYE.clone().addScaledVector(f, .78).addScaledVector(r, .1 + (i - (n - 1) / 2) * .34); p.x = Math.max(-1.8, Math.min(1.8, p.x)); p.z = Math.max(-1.6, p.z); p.y = EYE.y - .5; return p; }
 function offer(id, i = 0, n = 1) { trace('offered ' + nameOf(id)); falling.delete(id); lifted.delete(id); { const busy = new Set([...offers].filter(([k]) => k !== id && n === 1).map(([, o]) => o.i + .5 - o.n / 2)); if (n === 1) while (busy.has(i) && Math.abs(i) < 3) i = i > 0 ? -i : -i + 1; } offers.set(id, { i, n, at: seconds(), go: true, asked: false }); const p = props.get(id); if (p) p.spot = null; }
 function offerTick(dt) {
   for (const [id, o] of offers) {
@@ -710,7 +711,7 @@ function firstTaken(id) { if (blocks.has(id) && !explained.has(id)) { explained.
 // The player is stuck: service/helping.py says about what.
 let known = false, shy = -99;
 function introduce() { if (known) return; known = true; setTimeout(() => { wave = seconds(); botSay(Guide.hello(BOT.name)); }, 900); }
-function touchBot() { if (seconds() - shy < 8) return; shy = seconds(); wave = seconds(); botSay(['我是小临，不用拿我。你说要什么，我变给你。', '哎，别抓我，我自己会走。要我搬东西就说一声。', '我在呢。想让我做什么？'][Math.floor(Math.random() * 3)]); }
+function touchBot() { if (seconds() - shy < 8) return; shy = seconds(); wave = seconds(); botSay(['我是沐沐，不用拿我。你说要什么，我变给你。', '哎，别抓我，我自己会走。要我搬东西就说一声。', '我在呢。想让我做什么？'][Math.floor(Math.random() * 3)]); }
 let wave = -99;
 function help(c) {
   if (c.about === 'robot') { wave = seconds(); return botSay(Guide.robot(BOT.name)); }
@@ -897,9 +898,9 @@ for (const side of ['left', 'right']) {
 }
 function drawHands() {
   for (const side of ['left', 'right']) {
-    const d = drawn[side], j = seen[side]; d.g.visible = !!j; if (!j) continue; d.balls.forEach((b, i) => b.position.set(...j[i]));
+    const d = drawn[side], j = seen[side]; d.g.visible = !!j; if (!j) continue; d.balls.forEach((b, i) => { b.position.set(...j[i]); b.scale.setScalar(headset.on ? 1.35 : 1); });
     d.m.color.set(hands.holds(side) ? '#9be29b' : hands.reach(side) ? '#ffd166' : '#f1c9a5');
-    BONES.forEach(([a, b], i) => { const p = V3(j[a]), q = V3(j[b]), v = q.clone().sub(p), n = Math.max(v.length(), 1e-5); d.bones[i].position.copy(p).addScaledVector(v, 0.5); d.bones[i].scale.set(1, n, 1); d.bones[i].quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.divideScalar(n)); });
+    BONES.forEach(([a, b], i) => { const p = V3(j[a]), q = V3(j[b]), v = q.clone().sub(p), n = Math.max(v.length(), 1e-5); d.bones[i].position.copy(p).addScaledVector(v, 0.5); d.bones[i].scale.set(headset.on ? 1.5 : 1, n, headset.on ? 1.5 : 1); d.bones[i].quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.divideScalar(n)); });
   }
 }
 function onHand(e, now) {
@@ -922,6 +923,7 @@ const handLog = [], tracing = [];
 function trace(what) { tracing.push(what); if (tracing.length === 1) setTimeout(() => { const rows = tracing.splice(0); fetch('/sim/trace', { method: 'POST', headers: { 'X-Linchang-Token': token }, body: JSON.stringify(rows) }).catch(() => {}); }, 1500); }
 addEventListener('error', e => trace('error ' + e.message));
 async function handsOn() {
+  if (!web && await headsetHere()) return enterHeadset().catch(e => say('没有进入混合现实：' + esc(e.message), 'err'));
   if (camOn) { camOn = false; hands.talks = true; if (rec && rec.heard) cancelTalk(); $('cam').hidden = true; $('hands').classList.remove('on'); micClose(); useHands(performance.now() / 1000, null, null); $('video').srcObject?.getTracks().forEach(t => t.stop()); return; }
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360, facingMode: 'user' } }); }
   // Without a camera one still plays, by voice or by typing.
@@ -988,14 +990,15 @@ function walk(dt) {
 
 // ---------- loop ----------
 let floatY = 0, tall = 1, last = performance.now(), lastPanel = null, lastScore = 0;
-function frame(now) {
-  const dt = now - last; last = now;
+function frame(now, xr) {
+  if (headset.on) now = performance.now(); const dt = Math.max(0, now - last); last = now; const at = headset.on && xr ? headset.head(xr) : null;
   const w = innerWidth, h = innerHeight;
-  if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  if (!headset.on && (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio()))) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   if (jumpStart) { const t = (now - jumpStart.t) / 900; jumpY = t >= 1 ? 0 : jumpStart.h * 4 * t * (1 - t); if (t >= 1) jumpStart = null; }
-  walk(Math.min(dt, 100) / 1000); voice.tick(); fall(Math.min(dt, 50) / 1000); drawBot(Math.min(dt, 100) / 1000); drawSpeech();
+  if (!headset.on) walk(Math.min(dt, 100) / 1000); else if (at) { EYE.copy(at.eye); yaw = at.yaw; pitch = at.pitch; } voice.tick(); fall(Math.min(dt, 50) / 1000); drawBot(Math.min(dt, 100) / 1000); drawSpeech();
   { const f = on(playerFx, 'float'), z = on(playerFx, 'size'); floatY += ((f ? Math.min(1.1, f.amount) + Math.sin(now / 600) * .05 : 0) - floatY) * Math.min(1, dt / 500); tall += ((z ? Math.max(.25, Math.min(1.55, z.amount)) : 1) - tall) * Math.min(1, dt / 350); }
-  camera.position.set(EYE.x, EYE.y * tall + jumpY + floatY, EYE.z); camera.rotation.set(pitch, yaw, 0, 'YXZ'); camera.updateMatrixWorld();
+  // In a headset the picture must follow the head and nothing else, so what lifts or shrinks the player shows only on the flat page.
+  if (headset.on) { if (at) { camera.position.copy(EYE); camera.quaternion.copy(at.turn); camera.updateMatrixWorld(); } inHeadset(xr, now / 1000, Math.min(dt, 100) / 1000); } else { camera.position.set(EYE.x, EYE.y * tall + jumpY + floatY, EYE.z); camera.rotation.set(pitch, yaw, 0, 'YXZ'); camera.updateMatrixWorld(); }
   if (grownUntil && now > grownUntil) { dummy.scale.setScalar(1); grownUntil = 0; }
   moveDummy(now, Math.min(dt, 100) / 1000); hover = pick(); worldTick(Math.min(dt, 100) / 1000, now / 1000);
   engine.tick(now / 1000); if (tale) tale.tick(now / 1000);
@@ -1004,14 +1007,55 @@ function frame(now) {
     + (engine.pending ? `<div class="wait">等你确认：${esc(engine.pending.text)}　说“就这样”或“不要”</div>` : '');
   if (panel !== lastPanel) { lastPanel = panel; $('rules').innerHTML = `<b>规则 ${engine.rules.length} 条　分数 ${score}</b>` + (panel || '<div class="off">还没有规则。试试「每次捡到星星就让我跳一下」</div>'); }
   else if (score !== lastScore) { lastScore = score; lastPanel = ''; }
-  if ((rec || web && camOn) && hover.kind !== 'none') { samples.push({ p: hover, dt }); if (samples.length > 900) samples.shift(); }
+  if ((rec || web && (camOn || headset.on)) && hover.kind !== 'none') { samples.push({ p: hover, dt }); if (samples.length > 900) samples.shift(); }
   $('point').textContent = describe(hover) + (locked ? '　已锁定 ' + describe(locked) : '') + (lockedPlace ? '　位置 ' + describe(lockedPlace) : '');
-  renderer.render(scene, camera); requestAnimationFrame(frame);
+  renderer.render(scene, camera);
 }
-requestAnimationFrame(frame);
+
+// ---------- the same room in a headset ----------
+const headset = new Headset({ renderer, scene, z: 1.6, hide: surfaces.filter(s => ['floor', 'wall'].includes(s.label)).map(s => s.mesh), choose: chosen,
+  left(told) { dispatchEvent(new Event('headsetleft')); showTrip(told); useHands(performance.now() / 1000, null, null); hands.talks = !camOn; micClose(); solidHands(false); camera.fov = 62; camera.near = .05; EYE.set(0, 1.6, 2.4); yaw = 0; pitch = -.22; canvas.width = 1; } });
+// The real hand is seen anyway. The drawn one only hides what lies behind it, so that a cup is in the hand and not in front of it.
+function solidHands(yes) { for (const d of Object.values(drawn)) { Object.assign(d.m, { colorWrite: !yes, depthTest: yes, depthWrite: true, transparent: !yes }); d.m.needsUpdate = true; for (const o of [...d.balls, ...d.bones]) o.renderOrder = yes ? -10 : 5; } }
+let blind = 0;
+async function enterHeadset() {
+  await headset.enter(); hands.talks = false; solidHands(true); voice.wake(); blind = seconds() + 10; if (!bearer.holding) Object.assign(bearer, { x: -.85, z: .35 }); let heard = web ? !!web.hears : true;
+  // Who cannot be heard is shown the board at once, without the promise that one only has to speak.
+  // A browser may say that it hears and then fail every time, which shows within two seconds.
+  let met = false; const deaf = () => { heard = false; if (web) web.hears = false; if (met) botSay(Guide.deaf); }; setTimeout(() => { met = true; if (heard) return introduce(); if (known) return botSay(Guide.deaf); known = true; wave = seconds(); botSay(Guide.board(BOT.name)); }, heard ? 1500 : 900); if (heard && web) web.listen({ always: true, busy: () => !!voice.speaking || !!voice.now, start: () => { samples.length = 0; }, text: t => send({ text: t }, ...resolve(samples)), refused: deaf }); else if (heard) micReady().catch(deaf);
+}
+// What stands on the board. It changes with where the player is, and a story brings its own.
+const SAY = { things: ['来一把手枪', '来一把冰冻枪', '来一根魔法棒', '来一个铃铛', '来一个喇叭', '给我来杯奶茶'], stories: ['讲一个海盗的故事', '帮小熊守住蜂蜜', '护送小企鹅回家', '讲一个侦探找东西的故事', '讲一个新的故事', '每次我拍手就来一个星星'], help: ['现在要干什么', '这个怎么用', '沐沐，把红色方块给我', '不要了', '撤销', '房间摆正'] };
+const PAGES = [['things', '想要什么'], ['stories', '玩什么'], ['help', '问沐沐']]; let leaf = 0;
+function board() {
+  const task = $('task').textContent, foot = web && !web.hears ? '用食指点一下，就等于说了这句话' : '直接说话就行，也可以用食指点';
+  if (engine.pending) return ['要加这条规则吗？' + engine.pending.text, foot, ['就这样', '不要']];
+  if (world && tale) return [(task ? task + '。' : '') + (tale.beat.end ? '故事讲完了' : tale.beat.goal), clues.length ? clues[clues.length - 1].slice(0, 30) : foot, ['现在要干什么', '这个怎么用', '来一把冰冻枪', '再来一次', '结束故事', '房间摆正']];
+  return [PAGES[leaf][1], foot, [...SAY[PAGES[leaf][0]], '换一页', '退出']];
+}
+function chosen(text) {
+  fx.sound('open'); trace('board ' + text); if (text === '换一页') { leaf = (leaf + 1) % PAGES.length; return; } if (text === '退出') return headset.leave(); if (text === '房间摆正') return headset.recentre(); send({ text }, ...resolve(samples));
+}
+// What the headset gave us, on the page after leaving. It helps whoever reports what did not work.
+function showTrip(told) {
+  const d = document.createElement('dialog'), b = document.createElement('button'), t = document.createElement('p'); d.id = 'trip'; d.style.cssText = 'max-width:640px;border:1.5px solid #111;border-radius:22px;padding:22px 26px;font:16px/1.7 Helvetica,"PingFang SC","Noto Sans SC",sans-serif;color:#111;background:#fff'; t.style.cssText = 'white-space:pre-line;margin:0 0 14px;overflow-wrap:anywhere'; b.style.cssText = 'font:inherit;padding:8px 22px;border-radius:99px;border:1px solid #111;background:#111;color:#fff';
+  t.textContent = ['这次的情况', ...told, web ? `听说话 ${web.hears ? '可以' : '不行'}` : '', ...troubles].filter(Boolean).join('\n'); b.textContent = '关掉'; b.onclick = () => d.remove(); d.append(t, b); document.body.append(d); d.showModal();
+}
+const troubles = []; addEventListener('error', e => troubles.length < 5 && troubles.push('出错 ' + e.message)); addEventListener('unhandledrejection', e => troubles.length < 5 && troubles.push('出错 ' + (e.reason && e.reason.message || e.reason)));
+const ends = side => seen[side] ? V3(seen[side][5]) : null;
+function inHeadset(xr, now, dt) {
+  const P = camera.projectionMatrix.elements; camera.aspect = P[5] / P[0]; camera.fov = 2 * Math.atan(1 / P[5]) * 180 / Math.PI; if (!xr || !headset.space) return; const h = headset.hands(xr, now); useHands(now, h.left, h.right);
+  if (h.left || h.right) blind = Infinity; else if (blind !== Infinity && seconds() > blind) { blind = seconds() + 30; botSay(Guide.blind); }
+  // What the player points at: what a stretched finger covers, else what stands in the middle of the view.
+  const side = ['right', 'left'].find(k => seen[k] && poseOf(seen[k]) === 'point'), p = side && ends(side).project(camera); mouse.set(p ? p.x : 0, p ? p.y : 0);
+  headset.board.follow(EYE, yaw, dt); headset.board.fill(...board()); headset.board.touch({ left: ends('left'), right: ends('right') }, now);
+  headset.says.character.show(speech.hidden ? '' : speech.textContent, new THREE.Vector3(dummy.position.x, dummy.position.y + .72 * dummy.scale.y, dummy.position.z), EYE); headset.says.companion.show(bubble.hidden ? '' : bubble.textContent, new THREE.Vector3(bearer.x, botY + .42, bearer.z), EYE);
+  if (fx.floor) { fx.floor.material.transparent = true; fx.floor.material.opacity = .5; }        // the real floor stays to be seen
+}
+renderer.setAnimationLoop(frame);
 
 // For automated checks: the same paths the keyboard and mouse use.
-window.sim = { botSay, introduce, frontOf, zoneOf, started, placeUnder, offers, covered, coveredBy, someone, aimed, help, byHand, voice, playAgain, actor, quest, flock, whereTarget: () => quest.task && whereIs(quest.task.kind === 'escort' ? 'character' : quest.task.target), charAt, slap, openPlace, byRole, feedThem, clues: () => clues, magic, fx, cards, world: () => world, makeWorld, enterWorld, leaveWorld, mouseTake, useKey, putKey, throwKey, giveTo, hoverIs: () => hover, playerFx, charFx, nameOf, thing, middle, dummy, lifted, bot: bearer, botLog, botScene, hands3d: () => seen, useHands, blocks, held, falling, eye: EYE, look: (y, p) => { yaw = y; pitch = p; }, story: () => tale, said, working, takeFrame, handLog, hands, send, props, surfaces, resolve, clearProps, engine, collect: id => props.has(id) && collect(props.get(id)), touchDummy, score: () => score, lockPlace(p) { lockedPlace = p; }, pointAt(x, y) { mouse.set(x, y); scene.updateMatrixWorld(true); camera.updateMatrixWorld(); return pick(); }, lock(p) { locked = p; }, state: () => ({ props: [...props.values()].map(p => ({ id: p.id, name: p.name, model: p.model, color: p.color, scale: +p.holder.scale.x.toFixed(2), pos: p.holder.position.toArray().map(v => +v.toFixed(2)), spot: (p.spot || p.holder.position).toArray().map(v => +v.toFixed(2)), waits: offers.has(p.id), loaded: !!(p.body && !p.body.isMesh) })), frozen: performance.now() < frozenUntil, dummyScale: dummy.scale.x }),
+window.sim = { headset, headsetHere, handShape, enterHeadset, chosen, botSay, introduce, frontOf, zoneOf, started, placeUnder, offers, covered, coveredBy, someone, aimed, help, byHand, voice, playAgain, actor, quest, flock, whereTarget: () => quest.task && whereIs(quest.task.kind === 'escort' ? 'character' : quest.task.target), charAt, slap, openPlace, byRole, feedThem, clues: () => clues, magic, fx, cards, world: () => world, makeWorld, enterWorld, leaveWorld, mouseTake, useKey, putKey, throwKey, giveTo, hoverIs: () => hover, playerFx, charFx, nameOf, thing, middle, dummy, lifted, bot: bearer, botLog, botScene, hands3d: () => seen, useHands, blocks, held, falling, eye: EYE, look: (y, p) => { yaw = y; pitch = p; }, story: () => tale, said, working, takeFrame, handLog, hands, send, props, surfaces, resolve, clearProps, engine, collect: id => props.has(id) && collect(props.get(id)), touchDummy, score: () => score, lockPlace(p) { lockedPlace = p; }, pointAt(x, y) { mouse.set(x, y); scene.updateMatrixWorld(true); camera.updateMatrixWorld(); return pick(); }, lock(p) { locked = p; }, state: () => ({ props: [...props.values()].map(p => ({ id: p.id, name: p.name, model: p.model, color: p.color, scale: +p.holder.scale.x.toFixed(2), pos: p.holder.position.toArray().map(v => +v.toFixed(2)), spot: (p.spot || p.holder.position).toArray().map(v => +v.toFixed(2)), waits: offers.has(p.id), loaded: !!(p.body && !p.body.isMesh) })), frozen: performance.now() < frozenUntil, dummyScale: dummy.scale.x }),
   project(v) { const p = v.clone().project(camera); return [p.x, p.y]; } };
 
 loadShapes(); const CN = {}; fetch('/sim/names.json').then(r => r.json()).then(d => Object.assign(CN, d)).catch(() => {});
