@@ -8,20 +8,38 @@ window.linchangWeb = (() => {
   const load = () => brain = brain || (async () => {
     const { loadPyodide } = await import(PY + 'pyodide.mjs'), py = await loadPyodide({ indexURL: PY }), list = await (await files('py/files.json')).json(); py.FS.mkdirTree('/app');
     await Promise.all(list.files.map(async f => { const t = new Uint8Array(await (await files('py/' + f)).arrayBuffer()); py.FS.mkdirTree('/app/' + f.split('/').slice(0, -1).join('/')); py.FS.writeFile('/app/' + f, t); })); for (const f of list.empty) { py.FS.mkdirTree('/app/' + f.split('/').slice(0, -1).join('/')); py.FS.writeFile('/app/' + f, ''); }
-    py.runPython("import sys; sys.path.insert(0, '/app'); import web_service"); const m = py.pyimport('web_service'); window.linchangWeb.ready = true; return { ask: (fn, arg) => arg === undefined ? m[fn]() : m[fn](arg) };
+    py.runPython("import sys; sys.path.insert(0, '/app'); import web_service"); const m = py.pyimport('web_service'); window.linchangWeb.ready = true; if (model) m.connect(model);
+    // With a model on the visitor's computer Python has to wait for it. The browser lets it do so without standing still (JSPI, Chrome from 137).
+    return { ask: (fn, arg) => arg === undefined ? m[fn]() : m[fn](arg), wait: (fn, arg) => model ? m[fn].callPromising(arg) : m[fn](arg), connect: name => m.connect(name) };
   })();
   const key = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(t)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''); let spoken = null;
   const plain = t => String(t || '').replace(/[^\u4e00-\u9fffA-Za-z0-9，。！？、：；,.!?~…— ]/g, '').slice(0, 160).trim();
   const ANSWER = {
     '/sim/token': () => json({ token: 'web' }), '/sim/trace': () => json({ ok: true }), '/v1/health': async () => { load().catch(() => {}); return json({ ok: true, models: (await (await files('py/files.json')).json()).models, asr: !!SR }); },
-    '/v1/utterance': async b => json((await load()).ask('utterance', b)), '/v1/card': async b => json((await load()).ask('card', b)), '/v1/world': async b => { await new Promise(o => setTimeout(o, 1200)); return json((await load()).ask('story', b)); }, '/v1/worlds': async () => json((await load()).ask('kept')),
-    '/v1/story': () => json({ line: '' }), '/v1/companion': () => json({ error: 'no language model' }),
+    '/v1/utterance': async b => json(await (await load()).wait('utterance', b)), '/v1/card': async b => json(await (await load()).wait('card', b)),
+    '/v1/world': async b => { const p = await load(); if (!model) await new Promise(o => setTimeout(o, 1200)); const w = p.ask('begin', b), i = JSON.parse(w); if (model && i.id && i.state !== 'done') p.wait('write', i.id); return json(w); }, '/v1/worlds': async () => json((await load()).ask('kept')),
+    '/v1/story': async b => model ? json(await (await load()).wait('line', b)) : json({ line: '' }), '/v1/companion': async b => model ? json(await (await load()).wait('plan', b)) : json({ error: 'no language model' }),
     '/v1/voice': async b => { const q = JSON.parse(b), k = await key(`${q.name || ''}|${plain(q.text)}`); spoken = spoken || (await files('voice/list.json')).json().catch(() => []); return (await spoken).includes(k) ? files(`voice/${k}.mp3`) : json({ error: 'not spoken beforehand' }, 503); } };
   window.fetch = async (what, how = {}) => {
     const url = new URL(typeof what === 'string' ? what : what.url || String(what), base), p = url.pathname; if (url.origin !== location.origin) return real(what, how); if (ANSWER[p]) return ANSWER[p](how.body);
     const m = p.match(/^\/v1\/worlds\/(w[0-9a-f]{8})$/); if (m) { const b = await load(); if ((how.method || 'GET') === 'POST') { b.ask('keep', m[1]); return json({ ok: true }); } return json(b.ask('again', m[1])); }
+    const j = p.match(/^\/v1\/world\/(w[0-9a-f]{8})$/); if (j) return json((await load()).ask('progress', j[1]));
     if (p.startsWith('/v1/')) return json({ error: 'not found' }, 404); return p.startsWith('/sim/') ? files('sim/' + p.slice(5)) : real(what, how);
   };
+  // ---------- a language model on the visitor's own computer, started with start.sh or start.ps1. Nothing is asked of it before the visitor says so. ----------
+  // 28434 is the server of that script, which answers this page only; 11434 is an Ollama that the visitor has opened to this page.
+  const HOSTS = ['http://127.0.0.1:28434', 'http://127.0.0.1:11434'], GOOD = ['qwen3:14b', 'qwen3:8b', 'qwen3:4b']; let model = '', host = '';
+  const near = (path, how, ms) => real(path, { ...how, signal: AbortSignal.timeout(ms), targetAddressSpace: 'loopback' });
+  const think = async body => { const r = await near(host + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }, 150000); if (!r.ok) throw Error(r.status + ' ' + (await r.text()).slice(0, 120)); return r.text(); };
+  const allowed = async () => { for (const name of ['loopback-network', 'local-network-access']) try { return (await navigator.permissions.query({ name })).state; } catch { /* an older or another browser */ } return 'unknown'; };
+  // Returns { model } or { why }. quiet: only when that can happen without the browser asking the visitor something.
+  async function connect(quiet = false) {
+    if (!('Suspending' in WebAssembly)) return { why: 'browser' }; const may = await allowed(); if (may === 'denied') return { why: 'denied' }; if (quiet && may === 'prompt') return { why: 'quiet' }; let seen = false;
+    for (const h of HOSTS) { let l; try { const r = await near(h + '/api/tags', {}, quiet ? 2500 : 90000); if (!r.ok) continue; l = (await r.json()).models.map(x => x.name); } catch { continue; } seen = true;
+      const name = GOOD.find(g => l.includes(g)) || l.find(x => /^qwen3(\.\d)?:/.test(x)); if (!name) continue; host = h; model = name; if (brain) (await brain).connect(name); try { localStorage.setItem('linchang_model', '1'); } catch { /* asked again next time */ }
+      near(h + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [], stream: false, think: false, keep_alive: '30m', options: { num_ctx: 8192 } }) }, 180000).catch(() => {}); return { model }; }
+    return { why: await allowed() === 'denied' ? 'denied' : seen ? 'nomodel' : 'absent' };
+  }
   // ---------- hearing: the browser's own speech recognition. It must not hear the page itself, so it pauses while somebody in the game speaks. ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let run = null, wanted = null;
   const start = () => { if (!SR || run || !wanted || wanted.busy()) return; const r = run = new SR(); r.lang = 'zh-CN'; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1; r.onspeechstart = () => wanted && wanted.start && wanted.start();
@@ -31,14 +49,14 @@ window.linchangWeb = (() => {
   let eyes = null; const JOINTS = [0, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18, 20];
   // Networks differ in what they let through, so everything from outside is asked for several times, and first from this very site, where a copy may lie.
   const again = async (what, times = 4) => { for (let n = 1; ; n++) try { return await what(); } catch (e) { if (n >= times) throw e; await new Promise(o => setTimeout(o, 700 * n)); } };
-  const model = (name, far) => again(async () => { for (const u of [new URL('eyes/' + name, base).href, far]) { const r = await real(u).catch(() => null); if (r && r.ok) return new Uint8Array(await r.arrayBuffer()); } throw Error('not reached: ' + name); });
+  const eyeFile = (name, far) => again(async () => { for (const u of [new URL('eyes/' + name, base).href, far]) { const r = await real(u).catch(() => null); if (r && r.ok) return new Uint8Array(await r.arrayBuffer()); } throw Error('not reached: ' + name); });
   const see = () => eyes = eyes || (async () => {
     let where = ''; const V = await again(async () => { for (const u of [new URL('eyes', base).href, 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21', 'https://unpkg.com/@mediapipe/tasks-vision@0.10.21']) try { const m = await import(u + '/vision_bundle.mjs'); where = u; return m; } catch { /* the next one */ } throw Error('the hand finder was not reached'); });
-    const [handModel, faceModel, set] = await Promise.all([model('hand_landmarker.task', MODELS + 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'), model('blaze_face_short_range.tflite', MODELS + 'face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite').catch(() => null), again(() => V.FilesetResolver.forVisionTasks(where + '/wasm'))]);
+    const [handModel, faceModel, set] = await Promise.all([eyeFile('hand_landmarker.task', MODELS + 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'), eyeFile('blaze_face_short_range.tflite', MODELS + 'face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite').catch(() => null), again(() => V.FilesetResolver.forVisionTasks(where + '/wasm'))]);
     const hand = await V.HandLandmarker.createFromOptions(set, { baseOptions: { modelAssetBuffer: handModel, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 }), face = faceModel && await V.FaceDetector.createFromOptions(set, { baseOptions: { modelAssetBuffer: faceModel, delegate: 'GPU' }, runningMode: 'VIDEO' }).catch(() => null); return { hand, face };
   })().catch(e => { eyes = null; throw e; });
   let turn = 0, lastFace = [];
-  return { load, see, hears: !!SR, ready: false,
+  return { load, see, think, connect, get model() { return model; }, hears: !!SR, ready: false,
     // The same answer as /sim/hands: joints in parts of the picture, y upwards, and the box of the face as [middle, low, top].
     async find(video) {
       const { hand, face } = await see(), t = performance.now(), aspect = video.videoWidth / Math.max(1, video.videoHeight), r = hand.detectForVideo(video, t); if (face && turn++ % 6 === 0) { const b = (face.detectForVideo(video, t).detections || []).map(d => d.boundingBox).sort((a, b) => b.height - a.height)[0]; lastFace = b ? [(b.originX + b.width / 2) / video.videoWidth, 1 - (b.originY + b.height) / video.videoHeight, 1 - b.originY / video.videoHeight] : []; }

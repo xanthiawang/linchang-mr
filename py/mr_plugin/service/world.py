@@ -288,7 +288,7 @@ def make(ask, manifest, lib, tell=lambda state, say='': None, dice=None, kind=''
         if len({i for i, _ in names.values()}) == len(need) and len({z for _, z in names.values()}) == len(need) and all(i and z for i, z in names.values()): break
     else: raise Refused('没想好，再说一次试试')
     if kind == 'guard' and (names['wish'][1] not in idea['premise'] or names['bait'][1] in idea['premise']): idea['premise'] = f"{re.sub(r'[^一-鿿]', '', idea['speaker']['name'])[:6]}最宝贝的就是{names['wish'][1]}，可是{names['thief'][1]}总想来偷"      # the story must be about the thing that is kept
-    speaker = re.sub(r'[^\u4e00-\u9fff]', '', idea['speaker']['name'])[:6] or '守门人'; title, premise = clean(idea['title'], 10) or '小世界', clean(idea['premise'], 90); times['idea'] = round(time.perf_counter() - t0, 1); tell('lines', f'这个故事叫{title}。{premise}。马上就好。')
+    speaker = re.sub(r'[^\u4e00-\u9fff]', '', idea['speaker']['name'])[:6] or '守门人'; title, premise = clean(idea['title'], 10) or '小世界', clean(idea['premise'], 90); times['idea'] = round(time.perf_counter() - t0, 1); tell('lines', f"这个故事叫{title}。{premise.rstrip('。！')}。马上就好。")
     # ---------- the things ----------
     things, right, find = [], '', None; shape = lambda r: idea[r].get('shape') if idea[r].get('shape') in SHAPES else 'ball'
     def thing(role, i, z, tells='', made=(), key='', inside='', hidden=False, color=''):
