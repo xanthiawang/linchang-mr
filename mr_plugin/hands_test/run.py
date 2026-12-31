@@ -55,6 +55,7 @@ CUBE = grip_at('around', A); FAR = (.1, 1.2, .1); C = (A[0] + .02, A[1], A[2]); 
 CASES = [
  ('walk up, reach, close the hand around the cube, carry it, let go', None, play([(.5, 'relaxed', FAR), (.4, 'open', FAR), (.4, 'open', A), (.8, 'around', A), (.8, 'around', B), (.6, 'open', B)]), CUBE, ['pose right palm', 'grab right p1', 'carry right p1', 'swing right p1', 'carry right p1', 'drop right p1 put']),
  ('a full fist takes it too', None, play([(.4, 'relaxed', FAR), (.4, 'open', A), (.8, 'fist', A), (.6, 'open', A)]), CUBE, ['pose right palm', 'grab right p1', 'carry right p1', 'drop right p1 put']),
+ ('taken with a tight fist and then held loosely it stays in the hand', None, play([(.4, 'relaxed', FAR), (.4, 'open', A), (.6, 'fist', A), (.25, 'around', B), (.8, 'around', B)]), CUBE, ['pose right palm', 'grab right p1', 'carry right p1', 'swing right p1', 'carry right p1']),
  ('closing the hand far from the cube takes nothing', None, play([(.4, 'relaxed', B), (.2, 'open', B), (.8, 'around', B), (.5, 'relaxed', B)]), CUBE, []),
  ('a fist that passes through the cube takes nothing', None, play([(.8, 'fist', FAR), (.5, 'fist', A), (.8, 'fist', B)]), CUBE, ['pose right fist']),
  ('a relaxed hand beside the cube takes nothing', None, play([(.4, 'relaxed', FAR), (2, 'relaxed', A)]), CUBE, []),

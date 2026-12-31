@@ -19,7 +19,7 @@
 export const JOINTS = ['wrist', 'thumbBase', 'thumbTip', 'indexBase', 'indexMid', 'indexTip', 'middleBase', 'middleMid', 'middleTip',
   'ringBase', 'ringMid', 'ringTip', 'littleBase', 'littleMid', 'littleTip'];
 export const POSES = ['clap', 'thumbs_up', 'thumbs_down', 'fist', 'palm', 'victory'];     // those that can trigger a rule
-export const SET = { pinchOn: 0.28, pinchOff: 0.45, pinchReach: 0.5, hold: 0.25, poseHold: 0.25, lost: 0.4, afterPinch: 0.3, clap: 0.25, settle: 0.06, gripOn: 0.92, gripClose: 0.2, gripOpen: 0.22, keepReach: 0.2, closing: 0.1, keepClosing: 0.6, patience: 0.3, still: 4, throwing: 8, follow: 0.3, swinging: 9, keepLost: 5, pull: 0.25, rearm: 0.2, zig: 0.35, shakeTime: 1.1, wideOpen: 0.95, armOut: 0.35, loose: 0.8 };
+export const SET = { pinchOn: 0.28, pinchOff: 0.45, pinchReach: 0.5, hold: 0.25, poseHold: 0.25, lost: 0.4, afterPinch: 0.3, clap: 0.25, settle: 0.06, gripOn: 0.92, gripClose: 0.2, gripOpen: 0.22, opened: 0.98, keepReach: 0.2, closing: 0.1, keepClosing: 0.6, patience: 0.3, still: 4, throwing: 8, follow: 0.3, swinging: 9, keepLost: 5, pull: 0.25, rearm: 0.2, zig: 0.35, shakeTime: 1.1, wideOpen: 0.95, armOut: 0.35, loose: 0.8 };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
 // The hand's own size: wrist to middle knuckle, or what the width across the knuckles implies when a webcam sees the palm end-on.
@@ -78,9 +78,11 @@ export class HandReader {
       const g = grip(j), at = gripPoint(j);
       if (h.on && h.how === 'grasp') {
         const three = hold3(j), index = dist(j[5], palm(j)) / Math.max(size(j), 1e-6) - three; h.tight = Math.min(h.tight, three); h.at = at;
+        // Who takes a thing with a tight fist soon holds it more loosely. That is no opening hand: it has to be open, not only wider than before.
+        const wide = three > Math.max(h.tight + SET.gripOpen, SET.opened);
         // With the index finger stretched out for the trigger the other fingers loosen as well. That is no opening hand yet.
-        if (h.mode === 'grab') this.holding(h, side, j, now, add, !(three > h.tight + SET.gripOpen && !(index > SET.armOut && three < SET.loose)), three, index);
-        else if (three > h.tight + SET.gripOpen) this.release(h, side, now, add, false);
+        if (h.mode === 'grab') this.holding(h, side, j, now, add, !(wide && !(index > SET.armOut && three < SET.loose)), three, index);
+        else if (wide) this.release(h, side, now, add, false);
       } else if (!h.on) {
         // A closing hand sinks a little, and what it covers from afar would change under it. What it was at when it began to close is what it takes.
         const closing = h.reach !== '' && h.wide - g > SET.closing; let id = near(at, true) || ''; if (closing && id !== h.reach) id = '';

@@ -43,8 +43,9 @@ def card(raw):
 def story(raw):
     """The finished story that comes nearest to what was asked for, one that has not been told yet if there is one."""
     ask = str(json.loads(raw).get('ask', '')); bare = re.sub(r'[^\u4e00-\u9fff]', '', re.sub(r'故事|讲|一个|来|给我|我想|听|玩|帮|的', '', ask)); pairs = {bare[k:k + 2] for k in range(len(bare) - 1)}; kind = next((k for k, w in world.ASKED.items() if w.search(ask)), '')
+    near = lambda w: any(p in w['title'] + w['premise'] + w['speaker']['name'] + ''.join(t['card']['zh'] for t in w['things']) for p in pairs) or w.get('kind') == kind      # is it anything like what was asked for
     fits = lambda w: 3 * sum(p in w['title'] + w['premise'] + w['speaker']['name'] + ''.join(t['card']['zh'] for t in w['things']) for p in pairs) + 2 * (w.get('kind') == kind) - 2.5 * (w['title'] in told) + (w['speaker'].get('model') != '') * .5 + random.random() * .4
-    w = json.loads(json.dumps(max(STORIES, key=fits))); told.append(w['title']); i = 'w%08x' % random.randrange(16 ** 8); made[i] = (ask, w); return json.dumps({'id': i, 'state': 'done', 'say': f"这个故事叫{w['title']}。", 'world': w, 'seconds': 0}, ensure_ascii=False)
+    w = json.loads(json.dumps(max(STORIES, key=fits))); told.append(w['title']); i = 'w%08x' % random.randrange(16 ** 8); made[i] = (ask, w); return json.dumps({'id': i, 'state': 'done', 'say': '' if near(w) or len(bare) < 2 else '这个故事我还编不了，先玩一个做好的。装上大模型，想听什么都能现编。', 'world': w, 'seconds': 0}, ensure_ascii=False)
 
 
 # ---------- a story made on the spot, when there is a model ----------
@@ -67,7 +68,7 @@ def write(i):
     try: made_ = world.make(ask, q.get('manifest') or {}, s.models(), tell, lately=[x.get('kind') for x, _ in LATELY[:2]])
     except world.Refused as e: return tell('refused', '这个故事做不了：' + str(e))
     except Exception as e:                                                      # the model went away or wrote nonsense: one that is ready is better than none
-        print('story failed:', type(e).__name__, e); old = json.loads(story(w['raw'])); w['world'] = old['world']; made[i] = (ask, old['world']); return tell('done', '这次没编成，先玩一个做好的。' + old['say'])
+        print('story failed:', type(e).__name__, e); old = json.loads(story(w['raw'])); w['world'] = old['world']; made[i] = (ask, old['world']); return tell('done', '这次没编成，先玩一个做好的。')
     made[i] = (ask, made_); LATELY.insert(0, (made_, ask)); w['world'] = made_; tell('done', f"「{made_['title']}」准备好了。")
 
 

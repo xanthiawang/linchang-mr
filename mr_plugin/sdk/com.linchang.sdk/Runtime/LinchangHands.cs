@@ -21,7 +21,7 @@ namespace Linchang
 
     public class HandReader
     {
-        public const float PinchOn = 0.28f, PinchOff = 0.45f, PinchReach = 0.5f, Hold = 0.25f, PoseHold = 0.25f, Lost = 0.4f, AfterPinch = 0.3f, ClapTime = 0.25f, Settle = 0.06f, GripOn = 0.92f, GripClose = 0.2f, GripOpen = 0.22f, ArmOut = 0.35f, Loose = 0.8f, Patience = 0.3f, Still = 4f, Throwing = 8f, Follow = 0.3f, Swinging = 9f, KeepLost = 5f, Pull = 0.25f, Rearm = 0.2f, Zig = 0.35f, ShakeTime = 1.1f, WideOpen = 0.95f, Closing = 0.1f, KeepClosing = 0.6f, KeepReach = 0.2f;
+        public const float PinchOn = 0.28f, PinchOff = 0.45f, PinchReach = 0.5f, Hold = 0.25f, PoseHold = 0.25f, Lost = 0.4f, AfterPinch = 0.3f, ClapTime = 0.25f, Settle = 0.06f, GripOn = 0.92f, GripClose = 0.2f, GripOpen = 0.22f, Opened = 0.98f, ArmOut = 0.35f, Loose = 0.8f, Patience = 0.3f, Still = 4f, Throwing = 8f, Follow = 0.3f, Swinging = 9f, KeepLost = 5f, Pull = 0.25f, Rearm = 0.2f, Zig = 0.35f, ShakeTime = 1.1f, WideOpen = 0.95f, Closing = 0.1f, KeepClosing = 0.6f, KeepReach = 0.2f;
         class Side { public string how = "", reach = ""; public double reachAt = -99, graspFirst = -1; public float wide, tight = 9f; public string name; public bool on, armed; public double since, ended = -99, poseSince, seen = -99, first = -1; public string mode = "", id = "", pose = "", told = ""; public P3 at; public float low, high, speed, top, unit; public double fastAt = -99, openAt = -1, talkFirst = -1, talkAt; public bool talk; public readonly List<KeyValuePair<double, P3>> trail = new List<KeyValuePair<double, P3>>(); public readonly float[] far = new float[3], gone = new float[3]; public readonly int[] way = new int[3]; public readonly List<KeyValuePair<double, int>> turns = new List<KeyValuePair<double, int>>(); }
         /// May a thing that has lain on the open, still hand for so many seconds be put down here? (id, seconds)
         public Func<string, double, bool> Places = (id, seconds) => true;
@@ -103,8 +103,10 @@ namespace Linchang
                     // The index finger may stretch and pull back like a trigger while the other three hold on.
                     float three = Hold3(j), index = P3.Dist(j[5], Palm(j)) / Math.Max(Size(j), 1e-6f) - three; h.tight = Math.Min(h.tight, three); h.at = at;
                     // With the index finger stretched out for the trigger the other fingers loosen as well. That is no opening hand yet.
-                    if (h.mode == "grab") Holding(h, j, now, !(three > h.tight + GripOpen && !(index > ArmOut && three < Loose)), three, index);
-                    else if (three > h.tight + GripOpen) Release(h, now, false);
+                    // Who takes a thing with a tight fist soon holds it more loosely. That is no opening hand: it has to be open, not only wider than before.
+                    bool wide = three > Math.Max(h.tight + GripOpen, Opened);
+                    if (h.mode == "grab") Holding(h, j, now, !(wide && !(index > ArmOut && three < Loose)), three, index);
+                    else if (wide) Release(h, now, false);
                 }
                 else if (!h.on)
                 {

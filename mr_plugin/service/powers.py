@@ -234,7 +234,7 @@ LOOKS_LIKE = {'gun': '枪|发射器|炮|弩|喷壶|水枪', 'wand': '魔法棒|�
 
 def shape_of(name):
     """The shape whose word stands nearest to the end of the name, the longest first. '' when nothing fits."""
-    best = ('', -1, 0)
+    name = re.sub(r'(?<=.)[子铛儿]$', '', name or ''); best = ('', -1, 0)                        # 铃铛, 帽子 and 锤子 are 铃, 帽 and 锤
     for shape, words in LOOKS_LIKE.items():
         for m in re.finditer(words, name or ''):
             if (m.end(), len(m[0])) > best[1:]: best = (shape, m.end(), len(m[0]))

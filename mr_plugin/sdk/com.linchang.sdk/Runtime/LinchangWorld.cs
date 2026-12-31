@@ -160,7 +160,10 @@ namespace Linchang
         // What the thieves really want, thrown among them or held out to one.
         bool Feed(string id) { if (Role(id) != "bait" || !Quest.Feed(Time.timeAsDouble)) return false; sdk.LetGoOf(id); var go = sdk.ThingNow(id); if (go) Destroy(go); return true; }
         /// The player lets a thing go. Close to the character it is given to it. Returns whether that happened.
-        internal bool LetGo(string id, GameObject go) { if (go) foreach (var w in flock.Values) if (w.f.state == "come" && w.go && Vector3.Distance(w.go.transform.position, go.transform.position) < 0.5f && Feed(id)) return true; var who = sdk.TargetNow(characterId); if (!who || !go) return false; var a = LinchangCompanionBody.Middle(sdk, go, out _); var b = LinchangCompanionBody.Middle(sdk, who, out _); a.y = b.y = 0; return Vector3.Distance(a, b) < 0.42f && Give(id); }
+        internal bool LetGo(string id, GameObject go) { if (go) foreach (var w in flock.Values) if (w.f.state == "come" && w.go && Vector3.Distance(w.go.transform.position, go.transform.position) < 0.5f && Feed(id)) return true; var who = sdk.TargetNow(characterId); if (!who || !go) return false; var a = LinchangCompanionBody.Middle(sdk, go, out _); var b = LinchangCompanionBody.Middle(sdk, who, out _);
+            // What this moment asks for is also taken when it is held out toward the character from some steps away. The twin of letGo() in sim/sim.js.
+            if (cards.TryGetValue(id, out var card) && Wanted(card.id) && Vector3.Distance(b, sdk.PlayerNow) < 2.6f && Vector3.Angle(a - sdk.PlayerNow, b - sdk.PlayerNow) < 14f) return Give(id);
+            a.y = b.y = 0; return Vector3.Distance(a, b) < 0.42f && Give(id); }
         /// Hand a prop to the character of the story.
         public bool Give(string id)
         {

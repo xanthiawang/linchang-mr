@@ -26,6 +26,7 @@ for w in every:
     if w['look'].get('picture'): w['look']['picture'] = 'sim/worlds/pirate.jpg'
     for t in w['things']: t['job'] = ''; powers.dress(t['card'])
     for b in w['story']['beats']:                                                  # the kinder numbers of today for stories made earlier
+        if (b.get('task') or {}).get('kind') == 'escort': b['task'].update({'every': 6, 'most': 2, 'speed': .42, 'first': 5} if b['id'] == 'walk' else {'every': 6.5, 'most': 3, 'speed': .4, 'first': 5})
         if (b.get('task') or {}).get('kind') == 'guard': b['task'].update({'seconds': 26, 'every': 6, 'most': 2, 'speed': .34} if b['id'] == 'wave' else {'seconds': 30, 'every': 4, 'most': 3, 'speed': .42})
     stories.append(w)
 (OUT / 'sim/worlds').mkdir(); shutil.copy2(M / 'sim/worlds/pirate.jpg', OUT / 'sim/worlds'); (OUT / 'sim/worlds/pirate.json').write_text(json.dumps(stories[0], ensure_ascii=False), encoding='utf-8')

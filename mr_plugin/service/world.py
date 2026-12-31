@@ -131,7 +131,7 @@ def plot_wish(names, tool, trick, dice):
 
 def plot_guard(names, idea, dice):
     """Thieves come twice. They can be driven off, or given what they really want."""
-    R, H, B, T = names['wish'][1], names['thief'][1], names['bait'][1], names['tool'][1]; w, b, t = names['wish'][0], names['bait'][0], names['tool'][0]; wave = lambda s, e, m, v: {'kind': 'guard', 'target': w, 'seconds': s, 'every': e, 'most': m, 'speed': v, 'first': 1.5}
+    R, H, B, T = names['wish'][1], names['thief'][1], names['bait'][1], names['tool'][1]; w, b, t = names['wish'][0], names['bait'][0], names['tool'][0]; wave = lambda s, e, m, v: {'kind': 'guard', 'target': w, 'seconds': s, 'every': e, 'most': m, 'speed': v, 'first': 5}
     todo = f'守住{R}，用{T}赶走{H}，用手拍也行。把{B}扔给它们也许有用'
     beats = {
         'meet': dict(title='求助', happened='玩家刚刚走进来，第一次见到你', feels=f'急得团团转，紧紧守着{R}，知道{H}马上就要来', say=R, todo=f'拿起{T}，准备守住{R}', exits=[(f'had:{t}', 1, 'wave'), (f'had:{b}', 1, 'hint')]),
@@ -149,13 +149,13 @@ def plot_guard(names, idea, dice):
 
 def plot_escort(names, idea, dice):
     """The character walks after the player to a locked gate. Pests make it lose its nerve, a treat gives it back, and it may change its mind at the end."""
-    G, K, H, B, T = (names[x][1] for x in ('goal', 'key', 'thief', 'treat', 'tool')); g, b, t = names['goal'][0], names['treat'][0], names['tool'][0]; way = lambda e, m, v: {'kind': 'escort', 'every': e, 'most': m, 'speed': v, 'first': 1.5, 'pace': .36}; todo = f'走在前面，把它带到{G}那里。别走太快，用{T}赶走{H}，用手拍也行'
+    G, K, H, B, T = (names[x][1] for x in ('goal', 'key', 'thief', 'treat', 'tool')); g, b, t = names['goal'][0], names['treat'][0], names['tool'][0]; way = lambda e, m, v: {'kind': 'escort', 'every': e, 'most': m, 'speed': v, 'first': 5, 'pace': .36}; todo = f'走在前面，把它带到{G}那里。别走太快，用{T}赶走{H}，用手拍也行'
     return {
         'meet': dict(title='上路之前', happened='玩家刚刚走进来，第一次见到你', feels=f'很想去{G}那里，可是一个人不敢走，怕半路上的{H}', say=G, todo=f'拿起{T}，准备出发', exits=[(f'had:{t}', 1, 'walk')] + ([(f'had:{b}', 1, 'sniff')] if dice.random() < .6 else [])),
         'sniff': dict(title='好香', happened=f'玩家拿起了{B}', feels=f'眼睛一下子亮了，盯着{B}，说自己一紧张就靠它壮胆', say=B, todo=f'再拿起{T}，准备出发', exits=[(f'had:{t}', 1, 'walk')]),
-        'walk': dict(title='出发', happened=f'玩家拿起了{T}，愿意陪你一起走', feels='又兴奋又害怕，紧紧跟在玩家后面，一路小声念叨', say=H, task=way(3.4, 1, .55), todo=todo, exits=[('task:held', 1, 'gate'), ('task:fell', 1, 'scared')]),
+        'walk': dict(title='出发', happened=f'玩家拿起了{T}，愿意陪你一起走', feels='又兴奋又害怕，紧紧跟在玩家后面，一路小声念叨', say=H, task=way(6, 2, .42), todo=todo, exits=[('task:held', 1, 'gate'), ('task:fell', 1, 'scared')]),
         'scared': dict(title='不走了', happened=f'{H}围着你闹，把你吓坏了，你蹲在地上不肯走', feels='腿都软了，快要哭出来，只想要一点安慰', say=H, look='#c9d6ff', exits=[(f'given:{b}', 1, 'brave')]),
-        'brave': dict(title='再试一次', happened=f'玩家把{B}给了你', feels='肚子暖了，胆子也回来了，挺起胸膛要再走一次', say=B, look='#fff1b8', task=way(4.2, 2, .5), todo=todo, exits=[('task:held', 1, 'door'), ('task:fell', 1, 'home')]),
+        'brave': dict(title='再试一次', happened=f'玩家把{B}给了你', feels='肚子暖了，胆子也回来了，挺起胸膛要再走一次', say=B, look='#fff1b8', task=way(6.5, 3, .4), todo=todo, exits=[('task:held', 1, 'door'), ('task:fell', 1, 'home')]),
         'gate': dict(title='到了', happened=f'玩家一路护着你，你们走到了{G}跟前，它锁着', feels=f'激动得说不出话，可是又舍不得玩家', say=G, look='#ffe08a', shine='stars', exits=[(f'opened:{g}', 1, 'through'), (f'given:{b}', 1, 'stay')]),
         'door': dict(title='终于到了', happened=f'你们第二次出发，终于走到了{G}跟前，它锁着', feels='累坏了，可是眼睛闪闪发亮，催着玩家快开', say=G, look='#ffe08a', shine='stars', exits=[(f'opened:{g}', 1, 'through')]),
         'through': dict(title='再见', happened=f'玩家用{K}打开了{G}，后面就是你一直想去的地方', feels='高兴得直转圈，走之前回头跟玩家道别', say=G, look='#fff3c4', shine='stars', act='gifts'),

@@ -52,7 +52,7 @@ export class Board {
   }
   // Low, like a tray before the chest, so that it hides nothing of the room. It stays where it is while the player looks at it, and comes along when the player has walked or turned away.
   follow(eye, yaw, dt) {
-    const f = V(-Math.sin(yaw), 0, -Math.cos(yaw)), r = V(-f.z, 0, f.x), to = eye.clone().addScaledVector(f, .42).addScaledVector(r, -.28).setY(eye.y - .47); if (!this.at) this.at = to.clone(); const far = this.at.distanceTo(to); if (far > .45) this.go = true; else if (far < .04) this.go = false; if (this.go) this.at.lerp(to, Math.min(1, dt * 4));
+    const f = V(-Math.sin(yaw), 0, -Math.cos(yaw)), r = V(-f.z, 0, f.x), to = eye.clone().addScaledVector(f, .34).addScaledVector(r, -.4).setY(eye.y - .42); if (!this.at) this.at = to.clone(); const far = this.at.distanceTo(to); if (far > .45) this.go = true; else if (far < .04) this.go = false; if (this.go) this.at.lerp(to, Math.min(1, dt * 4));
     this.m.position.copy(this.at); this.m.lookAt(eye);
   }
   spot(x, y) { return this.m.localToWorld(V((x / this.c.width - .5) * W, (.5 - y / this.c.height) * H, 0)); }
@@ -78,11 +78,13 @@ export class Headset {
   }
   leave() { const s = this.renderer.xr.getSession(); if (s) s.end(); }
   recentre() { this.space = null; this.board.at = null; }
+  // up: how much higher the player is in the game than in the real room, in metres.
+  raise(up) { if (!this.space || Math.abs(up - this.up) < .004) return; this.up = up; this.space = this.home.getOffsetReferenceSpace(new XRRigidTransform({ x: 0, y: -up, z: 0 })); this.renderer.xr.setReferenceSpace(this.space); }
   // The place of the head in the game's room. Where the player stands and looks when it begins is the front.
   head(frame) {
     if (!this.space) {
       const v = frame.getViewerPose(this.base); if (!v) return null; const p = v.transform.position, q = v.transform.orientation, a = new THREE.Euler().setFromQuaternion(new THREE.Quaternion(q.x, q.y, q.z, q.w), 'YXZ').y, back = V(0, 0, this.z).applyAxisAngle(V(0, 1, 0), a);
-      this.space = this.base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x - back.x, y: 0, z: p.z - back.z }, { x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) })); this.renderer.xr.setReferenceSpace(this.space);
+      this.space = this.base.getOffsetReferenceSpace(new XRRigidTransform({ x: p.x - back.x, y: 0, z: p.z - back.z }, { x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) })); this.home = this.space; this.up = 0; this.renderer.xr.setReferenceSpace(this.space);
     }
     const v = frame.getViewerPose(this.space); if (!v) return null; const { position: p, orientation: q } = v.transform, turn = new THREE.Quaternion(q.x, q.y, q.z, q.w), e = new THREE.Euler().setFromQuaternion(turn, 'YXZ'); return { eye: V(p.x, p.y, p.z), turn, yaw: e.y, pitch: e.x };
   }

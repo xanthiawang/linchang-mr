@@ -4,7 +4,7 @@
 #cover .top{display:flex;justify-content:space-between;color:#8a8a8a;font-weight:700;font-size:14px;margin-bottom:clamp(28px,9vh,96px)}#cover .top a{color:#111;font-weight:400;text-decoration:none;border:1px solid #111;border-radius:99px;padding:3px 14px}
 #cover h1{font-weight:400;font-size:clamp(34px,7vw,62px);line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}#cover h1 mark{background:#FDDE03;padding:0 .12em}
 #cover p{margin:0 0 14px;max-width:34em}#cover .go{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 34px}
-#cover .go button{font:inherit;font-size:18px;padding:12px 26px;border-radius:99px;border:1.5px solid #111;background:#111;color:#fff;cursor:pointer}#cover .go button.light{background:#fff;color:#111}#cover[hidden]{display:none}#cover .go button:disabled{opacity:.45;cursor:wait}
+#cover .go button{font:inherit;font-size:18px;padding:12px 26px;border-radius:99px;border:1.5px solid #111;background:#111;color:#fff;cursor:pointer}#cover .go button.light{background:#fff;color:#111}#cover[hidden],#brain[hidden]{display:none!important}#cover .go button:disabled{opacity:.45;cursor:wait}
 #cover h2{font-size:14px;color:#8a8a8a;font-weight:700;margin:30px 0 10px}#cover .say{display:flex;flex-wrap:wrap;gap:8px}#cover .say span{border:1px solid #111;border-radius:99px;padding:4px 14px}
 #cover ul{margin:0;padding-left:1.1em}#cover li{margin:4px 0}#cover .small{color:#555;font-size:14px}
 #cover .box{border:1.5px solid #111;border-radius:22px;padding:20px 22px 16px;margin:22px 0 16px}#cover .box h2{color:#111;font-size:20px;font-weight:400;margin:0 0 4px}#cover .box p{margin:0 0 10px}
@@ -12,7 +12,12 @@
 #cover .pill,#ask .pill,#how .pill{font:inherit;font-size:14px;padding:4px 14px;border-radius:99px;border:1px solid #111;background:#fff;color:#111;cursor:pointer;white-space:nowrap}#cover .pill[aria-pressed=true]{background:#111;color:#fff}#cover .pill.dark,#ask .pill.dark,#how .pill.dark{background:#111;color:#fff;font-size:16px;padding:8px 20px}
 #cover .bar{height:8px;border-radius:9px;background:#e6e6e6;overflow:hidden;margin:4px 0 8px}#cover .bar i{display:block;height:100%;width:0;background:#FDDE03}#brainsays:empty{display:none}#cover .box.on{border-color:#1d8a4a}
 #ask,#how{border:1.5px solid #111;border-radius:22px;padding:26px 28px;max-width:440px;font:400 16px/1.7 Helvetica,"PingFang SC","Microsoft YaHei",sans-serif;color:#111}#ask::backdrop,#how::backdrop{background:rgba(0,0,0,.45)}#ask h2,#how h2{font-weight:400;font-size:22px;margin:0 0 8px}#ask p,#how p{margin:0 0 18px}#ask div,#how div{display:flex;gap:10px;flex-wrap:wrap}#ask .pill{font-size:16px;padding:8px 20px}
-@media (max-width:820px){#hud{width:min(300px,78vw)!important;font-size:12px}#hud details,#hud p:nth-of-type(2){display:none}#log,#rules{display:none!important}#story{top:auto!important;bottom:84px;width:88vw!important}#bar{width:94vw!important}#bar button{padding:0 9px}}
+/* the room itself, for somebody who sees it for the first time: only what helps to play */
+#hud,#log,#inhand{display:none!important}#story[hidden],#rules[hidden]{display:none!important}#story{top:14px!important;width:min(560px,92vw)!important;box-sizing:border-box}#task{top:118px!important}
+#chips{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:min(980px,94vw);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}#chips span{color:#fff;font-size:15px;background:rgba(21,22,26,.8);border-radius:99px;padding:5px 14px}#chips button{background:#fff;color:#111;border:1px solid #111;border-radius:99px;font-size:15px;padding:7px 15px}#chips button.hand{background:#fdde03}
+#pad{position:absolute;right:14px;bottom:200px;display:grid;grid-template-columns:repeat(3,44px);gap:6px}#pad button:last-child{grid-column:2}#pad button{height:44px;padding:0;font-size:20px;border-radius:14px;background:rgba(255,255,255,.9);color:#111;border:1px solid #111;touch-action:none;user-select:none}
+#rules{bottom:auto!important;top:14px;left:14px;width:260px!important}#view{touch-action:none}
+@media (max-width:820px){#rules{display:none!important}#bar{width:94vw!important}#bar button{padding:0 10px;font-size:13px;white-space:nowrap}#text{min-width:0;font-size:16px}#chips{bottom:88px}#chips button{font-size:14px;padding:6px 12px}#pad{bottom:230px}#clues{max-width:60vw}}
 </style>
 <div id="cover"><div class="in">
 <div class="top"><span>临场 MR+AI</span><a href="https://github.com/xanthiawang/linchang-mr">GitHub</a></div>
@@ -34,7 +39,7 @@
 <dialog id="how"><h2>在 PICO 里玩</h2><ol><li>在头显的设置里打开手势追踪，在自己周围留出约三米见方的空地。</li><li>戴上头显，用自带的浏览器打开 xanthiawang.github.io/linchang-mr ，再点这个按键。</li><li>放下手柄，把两只手举到眼前。左手边低处有一块板子，用食指点一句话，就等于说了这句话。</li></ol><div><button class="pill dark" id="closehow">知道了</button></div></dialog>
 <script type="module">
 const $ = id => document.getElementById(id), web = window.linchangWeb, go = () => { $('cover').remove(); window.sim.voice.wake(); $('hands').click(); };
-const room = setInterval(() => { if (!window.sim) return; clearInterval(room); $('byhand').disabled = $('pico').disabled = false; $('loading').textContent = '房间好了，可以进去。听懂你说话的部分还在后台准备，十几秒就好。'; }, 100);
+const room = setInterval(() => { if (!window.sim) return; clearInterval(room); $('byhand').disabled = $('pico').disabled = false; $('loading').textContent = '房间好了，可以进去。听懂你说话的部分还在后台下载，第一次来，网慢的话要一两分钟。'; }, 100);
 web.load().then(() => { const l = $('loading'); if (l) l.textContent = '都准备好了。'; }, e => { const l = $('loading'); if (l) l.textContent = '听懂说话的部分没有准备好：' + e.message + '。刷新一下再试。'; }); web.see().catch(() => {});
 const LINES = { unix: 'curl -fsSL https://xanthiawang.github.io/linchang-mr/start.sh | sh', windows: 'irm https://xanthiawang.github.io/linchang-mr/start.ps1 | iex' };
 const system = k => { for (const i of ['unix', 'windows']) $(i).setAttribute('aria-pressed', i === k); $('line').textContent = LINES[k]; $('where').textContent = k === 'unix' ? '打开「终端」' : '打开「PowerShell」'; }; system(/Windows/.test(navigator.userAgent) ? 'windows' : 'unix'); $('unix').onclick = () => system('unix'); $('windows').onclick = () => system('windows');
@@ -56,10 +61,12 @@ $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('l
 let before = ''; try { before = localStorage.getItem('linchang_model'); } catch { /* not kept */ } if (location.hash === '#ready') look(); else if (before) web.connect(true).then(r => r.model ? joined() : r.why === 'absent' && (tell('大模型现在没有开。再运行一次那一行就行，不会重新下载。'), look()));
 // Without a model the stories are the prepared ones. That is said before somebody goes in, once.
 // Two ways to play on one page. The one for the headset goes straight into mixed reality when this browser is one, and else tells how to get there.
+// A telephone cannot run the model, so it is not asked to.
+const phone = /iPhone|iPad|Android.*Mobile/.test(navigator.userAgent); if (phone) { $('brain').hidden = true; $('byhand').textContent = '直接玩'; }
 let mode = false; const look_ = setInterval(async () => { if (!window.sim) return; clearInterval(look_); mode = await window.sim.headsetHere(); $('mic').hidden = !(mode && web.hears); }, 150);
 $('pico').onclick = async () => { if (!mode) return $('how').showModal(); window.sim.voice.wake(); try { await window.sim.enterHeadset(); $('cover').hidden = true; } catch (e) { $('loading').textContent = '没有进去：' + e.message + '。再点一次试试，还不行就看看头显的手势和混合现实有没有打开。'; } };
 addEventListener('headsetleft', () => { const c = $('cover'); if (c) { c.hidden = false; $('loading').textContent = '想再玩，就再点一次。'; } });
 $('closehow').onclick = () => $('how').close(); $('allow').onclick = async () => { try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); $('allow').textContent = '麦克风好了'; $('allow').disabled = true; } catch { $('allow').textContent = '没有允许，进去以后用手点'; } };
-$('byhand').addEventListener('click', () => { if (web.model || looking || sessionStorage.getItem('linchang_plain')) go(); else $('ask').showModal(); });
+$('byhand').addEventListener('click', () => { if (web.model || looking || phone || sessionStorage.getItem('linchang_plain')) go(); else $('ask').showModal(); });
 $('install').onclick = () => { $('ask').close(); $('brain').scrollIntoView({ block: 'center' }); $('copy').click(); }; $('plain').onclick = () => { try { sessionStorage.setItem('linchang_plain', '1'); } catch { /* asked again */ } $('ask').close(); go(); };
 </script>

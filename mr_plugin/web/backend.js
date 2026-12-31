@@ -30,7 +30,7 @@ window.linchangWeb = (() => {
   // 28434 is the server of that script, which answers this page only; 11434 is an Ollama that the visitor has opened to this page.
   const HOSTS = ['http://127.0.0.1:28434', 'http://127.0.0.1:11434'], NAME = 'qwen3:14b'; let model = '', host = '';
   const near = (path, how, ms) => real(path, { ...how, signal: AbortSignal.timeout(ms), targetAddressSpace: 'loopback' });
-  const think = async body => { const r = await near(host + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }, 150000); if (!r.ok) throw Error(r.status + ' ' + (await r.text()).slice(0, 120)); return r.text(); };
+  const think = async body => { let r; try { r = await near(host + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }, 150000); } catch (e) { if (window.linchangWeb.lost) window.linchangWeb.lost(); throw e; } if (!r.ok) throw Error(r.status + ' ' + (await r.text()).slice(0, 120)); return r.text(); };
   const allowed = async () => { for (const name of ['loopback-network', 'local-network-access']) try { return (await navigator.permissions.query({ name })).state; } catch { /* an older or another browser */ } return 'unknown'; };
   // Returns { model } or { why }. quiet: only when that can happen without the browser asking the visitor something.
   async function connect(quiet = false) {
