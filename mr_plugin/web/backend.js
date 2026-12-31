@@ -3,10 +3,20 @@
 // Pictures of the camera never leave the page. Loaded before sim.js, which asks for window.linchangWeb.
 window.linchangWeb = (() => {
   const real = window.fetch.bind(window), base = new URL('./', document.baseURI), json = (o, status = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
-  const PY = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/', MODELS = 'https://storage.googleapis.com/mediapipe-models/';
+  // Python for the browser, 6 MB on the way, lies on this very site and at its publisher's. Which is quicker differs from network to network, and one of them may be out of reach.
+  const PY = [new URL('pyodide/', base).href, 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/'], MODELS = 'https://storage.googleapis.com/mediapipe-models/';
   let brain = null; const files = path => real(new URL(path, base));
+  async function python() {
+    const first = await Promise.any(PY.map(async u => { const r = await real(u + 'pyodide-lock.json'); if (!r.ok) throw Error(r.status); await r.arrayBuffer(); return u; })).catch(() => PY[0]); let why;
+    for (const u of [first, ...PY.filter(x => x !== first)]) {
+      // When its large file does not arrive, Pyodide waits for ever and only an unhandled rejection tells of it.
+      let broken; const lost = new Promise((_, no) => { broken = e => { if (/fetch|network|load|wasm|abort/i.test(String(e.reason && e.reason.message || e.reason))) { e.preventDefault(); no(e.reason); } }; }); addEventListener('unhandledrejection', broken);
+      try { const { loadPyodide } = await import(u + 'pyodide.mjs'), py = await Promise.race([loadPyodide({ indexURL: u }), lost]); window.linchangWeb.from = u; return py; } catch (e) { why = e; } finally { removeEventListener('unhandledrejection', broken); }
+    }
+    throw why;
+  }
   const load = () => brain = brain || (async () => {
-    const { loadPyodide } = await import(PY + 'pyodide.mjs'), py = await loadPyodide({ indexURL: PY }), list = await (await files('py/files.json')).json(); py.FS.mkdirTree('/app');
+    const py = await python(), list = await (await files('py/files.json')).json(); py.FS.mkdirTree('/app');
     await Promise.all(list.files.map(async f => { const t = new Uint8Array(await (await files('py/' + f)).arrayBuffer()); py.FS.mkdirTree('/app/' + f.split('/').slice(0, -1).join('/')); py.FS.writeFile('/app/' + f, t); })); for (const f of list.empty) { py.FS.mkdirTree('/app/' + f.split('/').slice(0, -1).join('/')); py.FS.writeFile('/app/' + f, ''); }
     py.runPython("import sys; sys.path.insert(0, '/app'); import web_service"); const m = py.pyimport('web_service'); window.linchangWeb.ready = true; if (model) m.connect(model);
     // With a model on the visitor's computer Python has to wait for it. The browser lets it do so without standing still (JSPI, Chrome from 137).

@@ -16,7 +16,7 @@
 | 名称 | 用来做什么 | 版本 | 许可 | 放在哪里 |
 |---|---|---|---|---|
 | MediaPipe Tasks Vision，HandLandmarker 和 BlazeFace 模型 | 在浏览器里找手和脸 | 0.10.21 | Apache License 2.0 | 网页的 eyes 文件夹 |
-| Pyodide | 在浏览器里运行 Python | 314.0.8 | Mozilla Public License 2.0 | 打开网页时从 cdn.jsdelivr.net 下载 |
+| Pyodide | 在浏览器里运行 Python | 314.0.8 | Mozilla Public License 2.0 | 网页的 pyodide 文件夹，备用的从 cdn.jsdelivr.net 下载 |
 | three.js | 画三维画面 | 0.186.0 | MIT | 网页的 sim/three 文件夹 |
 
 自然人声用 Qwen3-TTS 1.7B CustomVoice 的 8 bit 版本，许可是 Apache License 2.0，由 mlx-audio 0.6.13 运行，它的许可是 MIT。模型不在仓库里，网页里的声音文件是用它读出来的。

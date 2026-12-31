@@ -39,7 +39,7 @@
 <dialog id="how"><h2>在 PICO 里玩</h2><ol><li>在头显的设置里打开手势追踪，在自己周围留出约三米见方的空地。</li><li>戴上头显，用自带的浏览器打开 xanthiawang.github.io/linchang-mr ，再点这个按键。</li><li>放下手柄，把两只手举到眼前。左手边低处有一块板子，用食指点一句话，就等于说了这句话。</li></ol><div><button class="pill dark" id="closehow">知道了</button></div></dialog>
 <script type="module">
 const $ = id => document.getElementById(id), web = window.linchangWeb, go = () => { $('cover').remove(); window.sim.voice.wake(); $('hands').click(); };
-const room = setInterval(() => { if (!window.sim) return; clearInterval(room); $('byhand').disabled = $('pico').disabled = false; $('loading').textContent = '房间好了，可以进去。听懂你说话的部分还在后台下载，第一次来，网慢的话要一两分钟。'; }, 100);
+const room = setInterval(() => { if (!window.sim) return; clearInterval(room); $('byhand').disabled = $('pico').disabled = false; $('loading').textContent = '房间好了，可以进去。听懂你说话的部分还在后台下载，约 6 MB，只在第一次来的时候，网慢就多等一会儿。'; }, 100);
 web.load().then(() => { const l = $('loading'); if (l) l.textContent = '都准备好了。'; }, e => { const l = $('loading'); if (l) l.textContent = '听懂说话的部分没有准备好：' + e.message + '。刷新一下再试。'; }); web.see().catch(() => {});
 const LINES = { unix: 'curl -fsSL https://xanthiawang.github.io/linchang-mr/start.sh | sh', windows: 'irm https://xanthiawang.github.io/linchang-mr/start.ps1 | iex' };
 const system = k => { for (const i of ['unix', 'windows']) $(i).setAttribute('aria-pressed', i === k); $('line').textContent = LINES[k]; $('where').textContent = k === 'unix' ? '打开「终端」' : '打开「PowerShell」'; }; system(/Windows/.test(navigator.userAgent) ? 'windows' : 'unix'); $('unix').onclick = () => system('unix'); $('windows').onclick = () => system('windows');
