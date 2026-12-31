@@ -36,7 +36,7 @@ window.linchangWeb = (() => {
   async function connect(quiet = false) {
     if (!('Suspending' in WebAssembly)) return { why: 'browser' }; const may = await allowed(); if (may === 'denied') return { why: 'denied' }; if (quiet && may === 'prompt') return { why: 'quiet' }; let seen = false, thought = false;
     for (const h of HOSTS) { const t = performance.now(); let l; try { const r = await near(h + '/api/tags', {}, quiet ? 2500 : 90000); if (!r.ok) continue; l = (await r.json()).models.map(x => x.name); } catch { thought = thought || performance.now() - t > 1500; continue; } seen = true;
-      const name = l.includes(NAME) ? NAME : ''; if (!name) continue; host = h; model = name; if (brain) (await brain).connect(name); try { localStorage.setItem('linchang_model', '1'); } catch { /* asked again next time */ }
+      const name = l.includes(NAME) ? NAME : ''; if (!name) continue; host = h; model = name; if (brain) brain.then(b => b.connect(name)).catch(() => {}); try { localStorage.setItem('linchang_model', '1'); } catch { /* asked again next time */ }
       near(h + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [], stream: false, think: false, keep_alive: '30m', options: { num_ctx: 8192 } }) }, 180000).catch(() => {}); return { model }; }
     const now = await allowed(); return { why: now === 'denied' ? 'denied' : seen ? 'loading' : now === 'prompt' && thought ? 'unasked' : 'absent' };
   }
