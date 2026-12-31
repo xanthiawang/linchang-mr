@@ -99,7 +99,7 @@ function pick() {
   const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
   reticle.lookAt(h.point.clone().add(n)); reticle.position.addScaledVector(n, 0.005);
   const hand = new THREE.Vector3(0.25, -0.3, -0.4).applyMatrix4(camera.matrixWorld);
-  beam.geometry.setFromPoints([hand, h.point]); const plain = byHand() && !['left', 'right'].some(k => seen[k] && poseOf(seen[k]) === 'point'); beam.visible = !plain; reticle.visible = !plain;
+  beam.geometry.setFromPoints([hand, h.point]); const plain = !!web && !headset.on || byHand() && !['left', 'right'].some(k => seen[k] && poseOf(seen[k]) === 'point'); beam.visible = !plain; reticle.visible = !plain;
   if (!o) return { kind: 'none' };
   if (o.userData.prop) return { kind: 'prop', id: o.userData.prop.id, name: o.userData.prop.name, point: h.point.clone(), normal: n };
   if (o.userData.target) return { kind: 'target', ...o.userData.target, point: h.point.clone(), normal: n };
@@ -111,7 +111,10 @@ canvas.addEventListener('pointermove', e => {
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 // A click locks what the ray is on: a prop or game object as the thing, a surface as the place. A click on nothing clears both.
-canvas.addEventListener('click', lockHover);
+canvas.addEventListener('click', () => { if (dragged) return; if (web && !camOn && !headset.on) clickThing(); else lockHover(); });
+// On the web page a mouse or a finger on the screen turns the head when it is drawn over the picture.
+let dragged = false, downAt = null; canvas.addEventListener('pointerdown', e => { dragged = false; downAt = [e.clientX, e.clientY]; mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); }); addEventListener('pointerup', () => { downAt = null; });
+canvas.addEventListener('pointermove', e => { if (!web || !downAt || !(e.buttons & 1)) return; if (!dragged && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 9) dragged = true; if (dragged) { yaw += e.movementX * .0045; pitch = Math.max(-1.1, Math.min(.5, pitch + e.movementY * .0035)); } });
 function lockHover() {
   if (hover.kind === 'none') { locked = null; lockedPlace = null; }
   else if (hover.kind === 'surface') lockedPlace = hover;
@@ -244,10 +247,12 @@ function beginStory(story) {
     value(left) { if (COUNTED.test(left)) return (magic.counts[left] || 0) - (story.fresh ? countedFrom[left] || 0 : 0); if (/^(opened|had):/.test(left)) return magic.counts[left] || 0; const i = left.indexOf(':'), what = left.slice(0, i), name = left.slice(i + 1); return what === 'alive' ? alive(name) : what === 'state' ? (name === 'score' ? score : 0) : engine.counts[name] || 0; },
     info: (id, onTarget) => (onTarget ? MANIFEST.target_effects : MANIFEST.effects).find(e => e.id === id),
     act: a => a.op === 'look' ? fx.mood(a.color, a.text) : execute({ name: a.model, scale: 1, distance: 3, ...a, ...(a.op === 'remove' ? { op: 'remove_all' } : {}) }, null, null, true),
-    onBeat: b => { countedFrom = { ...magic.counts }; if (b.task && b.task.kind) { const g = byRole('goal'), m = g && middle(thing(g.id)); quest.start({ ...b.task, ...(b.task.kind === 'escort' && m ? { goal: { x: m.x + .5, z: m.z } } : {}) }, seconds()); } else quest.stop(); storyLine(b.text); speak(b.text, !!world || !opening); if (world && b.goal && b.goal !== lastGoal) botSay(b.goal + '。', false); lastGoal = b.goal; if (b.end) { fx.sound('good'); if (world) setTimeout(() => world && botSay(['lost', 'home', 'giveup'].includes(b.id) ? '没关系，说，再来一次，就能重玩。' : '故事讲完了。想再玩就说，再来一次，或者，讲一个新故事。'), 6000); } say(`剧情：${esc(b.title)}`, 'rule'); } });
+    onBeat: b => { countedFrom = { ...magic.counts }; if (b.task && b.task.kind) { const g = byRole('goal'), m = g && middle(thing(g.id)); quest.start({ ...b.task, ...(b.task.kind === 'escort' && m ? { goal: { x: m.x + .5, z: m.z } } : {}) }, seconds()); } else quest.stop(); storyLine(b.text); speak(b.text, !!world || !opening); if (world && b.goal && b.goal !== lastGoal) botSay(goalOf(b) + '。', false); lastGoal = b.goal; if (b.end) { fx.sound('good'); if (world) setTimeout(() => world && botSay(Guide.after[means() === 'say' ? 'say' : 'touch'][['lost', 'home', 'giveup'].includes(b.id) ? 0 : 1]), 6000); } say(`剧情：${esc(b.title)}`, 'rule'); } });
   tale.start(seconds()); opening = false;
 }
-function storyLine(text) { said.push(text); if (said.length > 8) said.shift(); const b = tale.beat; $('story').innerHTML = `<b>${esc(tale.story.title)}　${esc(b.title)}</b><div class="line">${esc(tale.story.speaker_name)}：“${esc(text)}”</div>` + (b.goal ? `<div class="goal">${esc(b.goal)}</div>` : ''); }
+// What the player has to do now, in the words that fit how one plays here.
+const goalOf = b => b.task && b.task.kind === 'escort' && web && !camOn && !headset.on && byRole('goal') ? Guide.escort(byRole('goal').name).slice(0, -1) : b.goal;
+function storyLine(text) { said.push(text); if (said.length > 8) said.shift(); const b = tale.beat; $('story').innerHTML = `<b>${esc(tale.story.title)}　${esc(b.title)}</b><div class="line">${esc(tale.story.speaker_name)}：“${esc(text)}”</div>` + (b.goal ? `<div class="goal">${esc(goalOf(b))}</div>` : ''); }
 // The rules changed. The story moves at once; what the character says about this very rule comes from the language model a moment later.
 async function rulesChanged(kind, rule) {
   tryOut(kind);
@@ -476,8 +481,12 @@ function drawDot() {
   const id = [...held.keys()].find(i => !held.get(i).mouse && isAimed(props.get(i))), j = id && seen[held.get(id).side]; dot.visible = !!j; if (!j) return; const from = middle(thing(id)), dir = (seen.webcam ? aimed(id) : helped(id, V3(j[6]).sub(V3(j[0])))).clone(), len = dir.length(); dir.normalize();
   const on = [...someone(), ...thieves()].find(([, m]) => m.clone().sub(from).normalize().angleTo(dir) < .04), hit_ = Object.assign(new THREE.Raycaster(from, dir, .2, 8), { camera }).intersectObjects(pickable, true).find(x => { let q = x.object; while (q && q !== thing(id).object) q = q.parent; return !q; }); dot.position.copy(on ? on[1] : hit_ ? hit_.point : from.clone().addScaledVector(dir, Math.max(len, 3))); dot.scale.setScalar(.012 * Math.max(1, dot.position.distanceTo(camera.position)) * (on ? 1.7 : 1)); dot.material.color.set(on ? '#30d158' : '#ff3b30');
 }
-let hitWords = 0, missWords = 0;
-function afterShot(id, before) { setTimeout(() => { if ((magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0) > before) { if (!world && hitWords++ < 2) botSay(Guide.hit((props.get(id) || {}).card?.tells)); } else if (missWords++ < 3) botSay(Guide.missed(!!seen.webcam)); }, 1300); }
+let hitWords = 0, missWords = 0, lonely = 0; const felt = {};
+// Something that works on everybody near does nothing that one can see when nobody is near. Then that is said.
+function echo(id) { const c = (props.get(id) || {}).card, near = c && c.powers.some(p => p.when === 'use' && p.how === 'burst'); if (!near || world && !flock.size) return; const n = () => (magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0), before = n(), used = () => magic.counts['used:' + c.id] || 0, u = used(); setTimeout(() => { if (used() > u && n() === before && lonely++ < 3) botSay(Guide.nobody); }, 900); }
+// What a thing did to the figure or to the player is said the first times: a player may be looking elsewhere, and in a headset the player is not moved.
+function sayWhat(c) { if (c.target && (world || c.target !== 'dummy_1')) return; const who = '红色的假人', key = c.by + (c.target ? 'x' : 'me') + c.effect; felt[key] = (felt[key] || 0) + 1; if (felt[key] > 2) return; const t = c.target ? Guide.did[c.effect] && who + Guide.did[c.effect] + '。' : Guide.you[c.effect]; if (t) botSay(t); }
+function afterShot(id, before) { setTimeout(() => { if ((magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0) > before) hitWords++; else if (missWords++ < 3) botSay(Guide.missed(!!seen.webcam)); }, 1300); }
 function drawRings() { for (const g of rings) { const near_ = hands.holds(g.side) ? '' : hands.reach(g.side), id = near_ === 'robot' ? '' : near_, t = id && thing(id); g.m.visible = !!t; if (id !== g.id) { g.id = id; if (id) fx.sound('near'); } if (!t) continue; g.m.position.copy(middle(t)); g.m.scale.setScalar(t.half * 1.35 * (1 + .04 * Math.sin(performance.now() / 160))); g.m.quaternion.copy(camera.quaternion); } }
 // The nearest thing whose surface is within reach of this point. A webcam only guesses how far away a hand is, so an error in that direction counts less.
 function inReach(point, grasp = false) {
@@ -532,7 +541,7 @@ function helped(id, dir) {
   if (!isAimed(props.get(id))) return dir; const from = middle(thing(id)); let best = 12 * Math.PI / 180, out = dir; for (const [, m] of [...someone(), ...thieves()]) { const v = m.clone().sub(from), a = v.angleTo(dir); if (v.length() < 7 && a < best) { best = a; out = v; } } return out;
 }
 // It works where the hand points. Returns whether anything happened.
-function useByHand(id) { const h = held.get(id), j = h && seen[h.side]; if (!j) return false; if (isAimed(props.get(id))) afterShot(id, (magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0)); return magic.use(id, seconds(), middle(thing(id)), seen.webcam ? aimed(id) : helped(id, V3(j[6]).sub(V3(j[0])))); }
+function useByHand(id) { const h = held.get(id), j = h && seen[h.side]; if (!j) return false; if (isAimed(props.get(id))) afterShot(id, (magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0)); else echo(id); return magic.use(id, seconds(), middle(thing(id)), seen.webcam ? aimed(id) : helped(id, V3(j[6]).sub(V3(j[0])))); }
 // Which way a thing points, seen from above, in its own space: along its longer side, away from the end where its lower part, the grip, is. Models come in any direction.
 function frontOf(p) {
   if (p.front !== undefined && p.frontOf === p.body) return p.front; p.frontOf = p.body; p.front = null; if (!p.body || p.body.userData.card) return null; const pts = [], v = new THREE.Vector3(), back = p.holder.matrixWorld.clone().invert(); p.holder.updateMatrixWorld(true); back.copy(p.holder.matrixWorld).invert();
@@ -572,9 +581,11 @@ hands.places = (id, secs) => {
   if (!held.has(id)) return true; if (!seen.webcam) return true; const t = thing(id); if (t && t.prop && coveredBy(id, someone(), 3)) return secs > .45;
   const u = placeUnder(id); if (!u) { if (secs > 1.6 && !palmTold) { palmTold = true; botSay(`${nameOf(id)}还在你手上。想放下就把手移到桌子前面，或者说，放下。`); } return false; } const need = u.kind === 'top' ? .8 : 1.6, k = Math.min(1, secs / need); markPlace.visible = true; markedAt = seconds(); markPlace.position.copy(u.point).setY(u.point.y + .01); markPlace.scale.setScalar(t.half * (2.2 - 1.2 * k)); return secs >= need;
 };
+// What this moment of the story asks for. Held out toward the character it is taken, also from some steps away: nobody bends down to a bear in the own living room.
+const wanted = id => { const c = (props.get(id) || {}).card; return !!(world && c && tale && (tale.beat.next || []).some(x => x.conditions.some(k => k.left === 'given:' + c.id))); };
 function letGo(id, how = '') {
   const h = held.get(id); if (!h) return; if (how === 'lost' || how === 'left' && seen.webcam) { held.delete(id); offer(id); return; }                // the hand is gone: the thing waits in front of the player
-  if (how !== 'thrown' && !h.mouse && h.t.prop && (Math.hypot(middle(h.t).x - dummy.position.x, middle(h.t).z - dummy.position.z) < .42 && middle(h.t).y < 1.3 || seen.webcam && coveredBy(id, someone(), 3))) { giveTo(id); return; } 
+  if (how !== 'thrown' && !h.mouse && h.t.prop && (Math.hypot(middle(h.t).x - dummy.position.x, middle(h.t).z - dummy.position.z) < .42 && middle(h.t).y < 1.3 || seen.webcam && coveredBy(id, someone(), 3) || headset.on && wanted(id) && coveredBy(id, someone(), 2.6))) { giveTo(id); return; } 
   if (how === 'put' && seen.webcam) { const u = placeUnder(id); held.delete(id); if (!u) return offer(id); const m = u.point; setMiddle(h.t, m.x, m.y + h.t.half + .02, m.z); drop(h.t, new THREE.Vector3()); if (u.kind === 'top' || h.t.prop) botSay(`${nameOf(id)}放在${u.name}了。`); return; }
   held.delete(id); const a = h.path[0], b = h.path[h.path.length - 1]; let v = new THREE.Vector3();
   if (a && b[0] - a[0] > 0.02) v = b[1].clone().sub(a[1]).divideScalar(b[0] - a[0]).clampLength(0, 8);
@@ -660,7 +671,7 @@ const speech = document.createElement('div'); speech.id = 'speech'; speech.hidde
 const voice = new Voice(async (text, who) => { const r = await fetch('/v1/voice', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Linchang-Token': token }, body: JSON.stringify({ text, name: who.name || '', look: who.look || '', temper: who.temper || '' }) }); return r.ok ? r.arrayBuffer() : null; },
   id => (id === 'character' ? dummy.position.clone().setY(.75) : new THREE.Vector3(bearer.x, 1.1, bearer.z)).applyMatrix4(camera.matrixWorldInverse).toArray());
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => voice.wake(), true);
-if (window.linchangWeb) voice.other = window.linchangWeb.say;
+if (window.linchangWeb) { voice.other = window.linchangWeb.say; let told = -99; window.linchangWeb.lost = () => { if (seconds() - told > 20) { told = seconds(); botSay(Guide.lost); } }; }
 const showVoice = () => { $('voice').textContent = voice.on ? '声音开着' : '声音关着'; }; $('voice').addEventListener('click', e => { voice.toggle(); showVoice(); e.target.blur(); }); showVoice();
 function speak(text, aloud = true) { if (aloud) voice.say(text, { id: 'character', name: world ? world.speaker.name : tale ? tale.story.speaker_name : '守门人', look: world ? world.speaker.look : '', temper: world ? world.speaker.temper : '' }); speech.textContent = text; speech.hidden = false; speechUntil = performance.now() + 2600 + text.length * 190; }
 function drawSpeech() { if (performance.now() > speechUntil) { speech.hidden = true; return; } const v = new THREE.Vector3(dummy.position.x, dummy.position.y + .78 * dummy.scale.y, dummy.position.z).project(camera); speech.style.display = v.z < 1 ? '' : 'none'; speech.style.left = Math.max(180, Math.min(innerWidth - 180, (v.x + 1) / 2 * innerWidth)) + 'px'; speech.style.top = Math.max(150, (1 - v.y) / 2 * innerHeight) + 'px'; }
@@ -671,14 +682,20 @@ function botOrder(c, pointing, place) {
   const p = [place, pointing].find(q => q && q.point); botHere = p ? p.point.clone() : null; const id = pointing && ['prop', 'target'].includes(pointing.kind) ? pointing.id : '';
   if (c.stop) bearer.stop(seconds()); else bearer.hear(c.goal, seconds(), c.steps && c.steps.length ? c.steps : null, id || (botHere ? 'here' : ''));
 }
-let botY = 0.9, botBob = 0;
+let botY = 0.9, botBob = 0, idle = 0;
+// Without anything to do the robot does not stand in the way: in a story it waits in the gap between the sofa and the table, else at the player's left.
+function stepAside(dt) {
+  if (!(web || headset.on)) return; if (bearer.busy || bearer.holding || seconds() - wave < 2.5) { idle = 0; return; } idle += dt; if (idle < (world ? 1 : 3)) return;
+  const [x, z] = world ? [-.45, -.75] : headset.on ? [-1.05, .1] : [-.95, .7], dx = x - bearer.x, dz = z - bearer.z, far = Math.hypot(dx, dz); if (far < .1) return; const k = Math.min(far, 1.1 * dt) / far; bearer.x += dx * k; bearer.z += dz * k; bearer.yaw = Math.atan2(-(EYE.x - bearer.x), -(EYE.z - bearer.z));
+}
 function drawBot(dt) {
+  stepAside(dt);
   const moving = bearer.update(seconds()); botBob += dt * (moving ? 7 : 2.4); const low = bearer.hand ? Math.max(0.42, Math.min(1.05, bearer.hand.y + 0.18)) : 0.9; botY += (low - botY) * Math.min(1, dt * 5); bearer.y = botY;
   bot.position.set(bearer.x, botY + Math.sin(botBob) * 0.012, bearer.z); bot.rotation.set(moving ? -0.12 : 0, bearer.yaw, 0, 'YXZ'); const think = !!bearer.thinking; botParts.light.material.color.set(think ? '#ffd166' : '#7dc8e8'); botParts.light.scale.setScalar(think ? 1 + 0.5 * Math.sin(performance.now() / 120) : 1);
   const blink = performance.now() % 3700 < 130 ? 0.15 : 1.5; botParts['eye-1'].scale.y = botParts.eye1.scale.y = blink;
   const f = new THREE.Vector3(-Math.sin(bearer.yaw), 0, -Math.cos(bearer.yaw)), r = new THREE.Vector3(-f.z, 0, f.x), h = bearer.hand || (bearer.holding ? bearer.rest() : null), half = bearer.holding ? (thing(bearer.holding) || { half: 0.07 }).half : 0.05;
   palms.forEach((m, i) => { const s = i ? 1 : -1, up = seconds() - wave; if (i && up < 2.2 && !h) { m.position.lerp(new THREE.Vector3(bearer.x, botY + .3 + Math.sin(up * 11) * .05, bearer.z).addScaledVector(r, .26 + Math.cos(up * 11) * .05).addScaledVector(f, .05), Math.min(1, dt * 14)); return; } const to = h ? new THREE.Vector3(h.x, h.y, h.z).addScaledVector(r, s * (half + 0.025)) : new THREE.Vector3(bearer.x, botY - 0.06 + Math.sin(botBob + i * 2) * 0.012, bearer.z).addScaledVector(r, s * 0.19).addScaledVector(f, 0.03); m.position.lerp(to, Math.min(1, dt * 18)); });
-  if (performance.now() > bubbleUntil && !think) bubble.hidden = true; else { if (think && performance.now() > bubbleUntil) { bubble.textContent = '……'; bubble.hidden = false; } const v = new THREE.Vector3(bearer.x, botY + 0.52, bearer.z).project(camera); bubble.style.display = v.z < 1 ? '' : 'none'; bubble.style.left = (v.x + 1) / 2 * innerWidth + 'px'; bubble.style.top = (1 - v.y) / 2 * innerHeight + 'px'; }
+  if (performance.now() > bubbleUntil && !think) bubble.hidden = true; else { if (think && performance.now() > bubbleUntil) { bubble.textContent = '……'; bubble.hidden = false; } const v = new THREE.Vector3(bearer.x, botY + 0.52, bearer.z).project(camera); bubble.style.display = v.z < 1 ? '' : 'none'; bubble.style.left = Math.max(140, Math.min(innerWidth - 140, (v.x + 1) / 2 * innerWidth)) + 'px'; bubble.style.top = Math.max(150, Math.min(innerHeight - 160, (1 - v.y) / 2 * innerHeight)) + 'px'; }
 }
 
 // ---------- what props can do, and made worlds ----------
@@ -690,11 +707,13 @@ function magicScene() { const s = botScene(); for (const t of s.things) { const 
 const offers = new Map(); const byHand = () => camOn || headset.on || !!(seen.left || seen.right); let lessons = 0, nagged = 0;
 function nearSpot(i, n) { const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), r = new THREE.Vector3(-f.z, 0, f.x); if (headset.on) return EYE.clone().addScaledVector(f, .46).addScaledVector(r, .12 + (i - (n - 1) / 2) * .26).setY(EYE.y - .38); const p = EYE.clone().addScaledVector(f, .78).addScaledVector(r, .1 + (i - (n - 1) / 2) * .34); p.x = Math.max(-1.8, Math.min(1.8, p.x)); p.z = Math.max(-1.6, p.z); p.y = EYE.y - .5; return p; }
 function offer(id, i = 0, n = 1) { trace('offered ' + nameOf(id)); falling.delete(id); lifted.delete(id); { const busy = new Set([...offers].filter(([k]) => k !== id && n === 1).map(([, o]) => o.i + .5 - o.n / 2)); if (n === 1) while (busy.has(i) && Math.abs(i) < 3) i = i > 0 ? -i : -i + 1; } offers.set(id, { i, n, at: seconds(), go: true, asked: false }); const p = props.get(id); if (p) p.spot = null; }
+// Turns a thing that is aimed so that its front looks along x, z.
+function faceTo(t, x, z) { const g = t.prop && isAimed(t.prop) && frontOf(t.prop); if (!g) return false; t.object.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(g.z, g.x) - Math.atan2(z, x)); return true; }
 function offerTick(dt) {
   for (const [id, o] of offers) {
     const t = thing(id); if (!t || held.has(id) || bearer.holding === id || falling.has(id) || lifted.has(id)) { offers.delete(id); continue; }
     const aside = seconds() - o.at > 20 && o.asked, to = nearSpot(o.i, o.n); to.y += t.half; if (aside) { const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)); to.addScaledVector(new THREE.Vector3(-f.z, 0, f.x), .42).setY(to.y - .16); }                 // nobody took it: it keeps out of the way, but near
-    const m = middle(t), far = m.distanceTo(to); if (far > .5) o.go = true; else if (far < .03) o.go = false; if (o.go) m.lerp(to, Math.min(1, dt * 4)); setMiddle(t, m.x, m.y + Math.sin(seconds() * 2.2 + o.i) * .0006, m.z);
+    const m = middle(t), far = m.distanceTo(to); if (far > .5) o.go = true; else if (far < .03) o.go = false; if (o.go) m.lerp(to, Math.min(1, dt * 4)); setMiddle(t, m.x, m.y + Math.sin(seconds() * 2.2 + o.i) * .0006, m.z); { const a = yaw + .6; faceTo(t, -Math.sin(a), -Math.cos(a)); }          // its side is seen, and it does not point at the player
     const wait = seconds() - o.at; if (!o.asked && wait > 24 && !voice.held && !voice.now) { o.asked = true; if (o.i === 0 && nagged < 2) { nagged++; botSay(`${nameOf(id)}还在你面前。${Guide.take(byHand())}`); } } 
   }
 }
@@ -703,7 +722,7 @@ const explained = new Map();
 async function greet(made, c, near) {
   const p = made[0]; if (!p) return; const name = c.zh || nameOf(p.id); if (near) { botSay(Guide.arrived(name, made.length > 1, byHand(), lessons < 3)); lessons++; }
   const cards = await Promise.all(made.map(q => giveCard(q, c.said || ''))), k = cards[0]; if (!props.has(p.id) || !k) return;
-  if (k.powers.length) { for (const q of made) explained.set(q.id, seconds()); botSay(Guide.usage(name, k.tells, byHand())); } else if (k.edible && !k.missing) botSay(Guide.eat(name)); else if (!c.model && !k.missing) botSay(Guide.plain(name));
+  if (k.powers.length) { for (const q of made) explained.set(q.id, seconds()); botSay(Guide.usage(name, k.tells, byHand())); } else if (k.edible && !k.missing) botSay(Guide.eat(name, byHand())); else if (!c.model && !k.missing) botSay(Guide.plain(name));
   if (c.job && working.has(c.job)) botSay(Guide.making);
 }
 // The first time a thing is in the hand the player hears what it does, unless that was said a moment ago.
@@ -713,9 +732,10 @@ let known = false, shy = -99;
 function introduce() { if (known) return; known = true; setTimeout(() => { wave = seconds(); botSay(Guide.hello(BOT.name)); }, 900); }
 function touchBot() { if (seconds() - shy < 8) return; shy = seconds(); wave = seconds(); botSay(['我是沐沐，不用拿我。你说要什么，我变给你。', '哎，别抓我，我自己会走。要我搬东西就说一声。', '我在呢。想让我做什么？'][Math.floor(Math.random() * 3)]); }
 let wave = -99;
+const means = () => headset.on ? web && !web.hears ? 'board' : 'say' : web && !camOn ? 'page' : 'say';
 function help(c) {
   if (c.about === 'robot') { wave = seconds(); return botSay(Guide.robot(BOT.name)); }
-  if (c.about === 'goal') { const b = tale && tale.beat; return botSay(world && b && b.goal ? b.goal + '。' : world ? '这个故事讲完了。想再来一个，就说，讲一个故事。' : '想要什么就告诉我，比如，来一把冰冻枪。也可以说，讲一个海盗的故事。'); }
+  if (c.about === 'goal') { const b = tale && tale.beat; return botSay(world && b && b.goal ? goalOf(b) + '。' : world ? Guide.over[means()] : Guide.free[means()]); }
   if (c.about === 'put') { const m = [...held.keys()][0]; return m ? putAway(m, false) : botSay('你手里现在没有东西。想放下手里的，就张开手停在桌子前，或者说，放下。'); }
   const mine = [...held.keys()][0], id = c.target && thing(c.target) ? c.target : mine || (locked && thing(locked.id) ? locked.id : '') || [...props.keys()].filter(i => !FIXED.includes(props.get(i).role)).pop() || '';
   if (!id) return botSay('你面前还没有道具。想要什么就告诉我，比如，来一把冰冻枪。'); const p = props.get(id), k = p && p.card, name = nameOf(id), how = k && k.tells ? Guide.use(k.tells, byHand()) : p ? Guide.plain(name) : `${name}可以拿起来，也可以扔。`; explained.set(id, seconds());
@@ -733,6 +753,7 @@ const playerFx = {}, charFx = {}; const on = (o, k) => o[k] && o[k].until > perf
 function applyPower(w, id, card, p, from) {
   if (id.startsWith('foe_')) { slap(id); return; }
   const at = new THREE.Vector3(from.x, from.y, from.z);
+  if (w.op === 'effect') sayWhat({ effect: w.effect, target: id === 'player' ? '' : id, by: card && card.id });
   if (w.op === 'effect') return execute(id === 'player' ? { op: 'effect', effect: w.effect, amount: w.amount, seconds: w.seconds } : { op: 'effect', effect: w.effect, target: id, amount: w.amount, seconds: w.seconds }, null, null, true);
   if (w.op === 'say') return botSay(w.text); if (w.op === 'spawn') { for (let i = 0; i < w.count; i++) { const a = i / w.count * 6.28, x = Math.max(-1.8, Math.min(1.8, at.x + Math.cos(a) * .3)), z = Math.max(-1.7, Math.min(2.6, at.z + Math.sin(a) * .3)); if (props.size >= MANIFEST.limits.max_props_alive) return; const q = addProp({ name: w.model, model: w.model, scale: .8 }, new THREE.Vector3(x, Math.max(at.y, .3), z), new THREE.Vector3(0, 1, 0)); drop(thing(q.id), new THREE.Vector3(Math.cos(a) * .6, 1.6, Math.sin(a) * .6)); giveCard(q, ''); } return; }
   if (w.op === 'unlock') return openBox(props.get(id)); const t = thing(id), prop = props.get(id); if (!t) return;
@@ -757,13 +778,24 @@ function standsFast(p) { if (!p || !p.story || !FIXED.includes(p.role)) return f
 const nameOf = id => { const p = props.get(id), b = blocks.get(id); return p ? p.card && p.card.zh || (CN[p.model] || [/^new_/.test(p.name) ? '新道具' : p.name])[0] : b ? b.name : id; };
 function useKey() {
   if (hover.kind === 'prop' && (props.get(hover.id) || {}).role === 'place') return openPlace(props.get(hover.id)); if (!mouseHeld() && hover.id && hover.id.startsWith('foe_')) return void slap(hover.id);
-  const h = mouseHeld(); if (!h) { if (hover.kind === 'prop' || blocks.has(hover.id)) reachTo(hover.id) < 2.8 ? mouseTake(hover.id) : tell('再走近一点才够得到。', 'err'); return; }
+  const h = mouseHeld(); if (!h) { if (hover.kind === 'prop' || blocks.has(hover.id)) reachTo(hover.id) < ARM ? mouseTake(hover.id) : tell('再走近一点才够得到。', 'err'); return; }
   const id = h.t.id, card = (props.get(id) || {}).card, to = hover.kind === 'prop' || hover.kind === 'target' ? hover.id : ''; const from = middle(h.t), aim = hit ? hit.point.clone() : from.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5));
-  if (to && (isKey(id, to) || card && !card.powers.some(p => p.when === 'use') && card.powers.some(p => p.when === 'touch'))) { if (reachTo(to) < 2.6) poke = { id, to, t: 0, done: false }; else tell('再走近一点才够得到。', 'err'); return; }
-  if (!magic.use(id, seconds(), from, aim.sub(from))) botSay(card && card.tells ? Guide.use(card.tells, false) : Guide.plain(nameOf(id)));
+  if (to && (isKey(id, to) || card && !card.powers.some(p => p.when === 'use') && card.powers.some(p => p.when === 'touch'))) { if (reachTo(to) < ARM - .2) poke = { id, to, t: 0, done: false }; else tell('再走近一点才够得到。', 'err'); return; }
+  if (!isAimed(props.get(id))) echo(id); else if (web) { const n = () => (magic.counts['hit:any'] || 0) + (magic.counts['task:stopped'] || 0), before = n(); setTimeout(() => { if (n() === before && missWords++ < 3) botSay(Guide.missedClick); }, 1300); } if (!magic.use(id, seconds(), from, aim.sub(from))) botSay(card && card.tells ? Guide.use(card.tells, false) : Guide.plain(nameOf(id)));
 }
+// Beside a thing is meant for the thing: what lies flat or flies is hard to hit exactly. Within 40 points of its middle, or as far as it reaches.
+function clickNear() {
+  let best = null, least = 1e9; const all = [...[...props.keys()].map(thing), ...blocks.values()].filter(t => t && !held.has(t.id)).map(t => [t.id, middle(t), t.half, t.prop ? 'prop' : 'target']); for (const w of flock.values()) if (w.f.state === 'come') all.push([w.f.id, w.g.position.clone(), .2, 'target']); all.push(['dummy_1', dummy.position.clone(), .35, 'target']);
+  for (const [id, m, r, kind] of all) { const q = m.clone().project(camera); if (q.z > 1) continue; const d = Math.hypot((q.x - mouse.x) * innerWidth / 2, (q.y - mouse.y) * innerHeight / 2), reach = Math.max(40, r / (m.distanceTo(camera.position) * Math.tan(camera.fov * Math.PI / 360)) * innerHeight / 2); if (d < reach && d < least) { least = d; best = { kind, id, name: nameOf(id), point: m }; } } return best;
+}
+// One click does what is meant: it takes a thing, uses what is in the hand on what was clicked, gives it, or puts it down.
+function clickThing() {
+  hover = pick(); if (hover.kind === 'surface' || hover.kind === 'none') { const q = clickNear(); if (q) { hover = q; hit = { point: q.point }; } } if (hit && hit.object) { let o = hit.object; while (o && o !== bot) o = o.parent; if (o) return touchBot(); } { const q = props.get(hover.id); if (led() && q && q.role === 'goal') { leader = leader || { x: charAt.x, z: charAt.z }; if (!leader.go) { leader.go = true; speak('好，我们走吧！'); fx.sound('good'); } return; } } const h = mouseHeld(); if (!h) return useKey(); const id = h.t.id, p = props.get(id), c = p && p.card, uses = !!c && c.powers.some(x => x.when === 'use');
+  if (c && c.edible && !uses && !p.story) return started('eat', id); if (isAimed(p) || isKey(id, hover.id)) return useKey(); if (hover.id && hover.id.startsWith('foe_') && p && p.role === 'bait') return putKey(); if (uses) return useKey(); if (hover.id === 'dummy_1' || hover.kind === 'surface') return putKey(); useKey();
+}
+const ARM = web ? 9 : 2.8;                       // the web page has no legs worth the name, so everything in the room can be reached
 function putKey(quiet = false) {
-  const h = mouseHeld(); if (!h) return; const id = h.t.id; if (!quiet && hover.id && hover.id.startsWith('foe_') && feedThem(id)) return; if (!quiet && hover.kind === 'target' && hover.id === 'dummy_1') { if (reachTo('dummy_1') < 2.8) { giveTo(id); return; } return tell('再走近一点才够得到。', 'err'); }
+  const h = mouseHeld(); if (!h) return; const id = h.t.id; if (!quiet && hover.id && hover.id.startsWith('foe_') && feedThem(id)) return; if (!quiet && hover.kind === 'target' && hover.id === 'dummy_1') { if (reachTo('dummy_1') < ARM) { giveTo(id); return; } return tell('再走近一点才够得到。', 'err'); }
   held.delete(id); const q = !quiet && hit && hover.kind === 'surface' && hit.point.distanceTo(EYE) < 3.2 ? hit.point : null; if (q) setMiddle(thing(id), q.x, q.y + h.t.half + .05, q.z); drop(thing(id), new THREE.Vector3()); say(`放下了${esc(nameOf(id))}`, 'rule');
 }
 function throwKey() { const h = mouseHeld(); if (!h) return; const id = h.t.id; if (props.get(id) && props.get(id).role === 'bait' && quest.busy && quest.task.kind === 'guard') setTimeout(() => feedThem(id), 650); const v = (hit ? hit.point.clone() : middle(h.t).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(4))).sub(middle(h.t)); held.delete(id); const T = Math.max(.35, Math.min(.8, v.length() / 5)); drop(thing(id), new THREE.Vector3(v.x / T, v.y / T + 4.9 * T, v.z / T), true); say(`扔出了${esc(nameOf(id))}`, 'rule'); }
@@ -784,11 +816,11 @@ let touchAt = 0, over = { id: '', to: '', at: 0 }; function handTouch(now) {
 function carryByMouse(dt) {
   const h = mouseHeld(); if (!h) { poke = null; return; } const t = thing(h.t.id); if (!t) { held.delete(h.t.id); return; } h.t = t; const at = new THREE.Vector3(.27, -.25, -.62).applyMatrix4(camera.matrixWorld);
   if (poke && poke.id === t.id) { poke.t += dt / .45; const k = Math.sin(Math.min(1, poke.t) * Math.PI), to = poke.to === 'dummy_1' ? dummy.position.clone() : thing(poke.to) ? middle(thing(poke.to)) : at; at.lerp(to, k * .85); if (poke.t >= .5 && !poke.done) { poke.done = true; magic.touch(t.id, poke.to, seconds()); } if (poke.t >= 1) poke = null; }
-  setMiddle(t, at.x, at.y, at.z); t.object.rotation.set(0, yaw, 0);
+  setMiddle(t, at.x, at.y, at.z); t.object.rotation.set(0, yaw, 0); const to = hit ? hit.point.clone().sub(at) : new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)); faceTo(t, to.x, to.z);
 }
 
 // ---------- a made world: its things, its character, its look, its story ----------
-let world = null, worldN = 0, making = false; const actor = new THREE.Group(); dummy.add(actor); const auth = () => ({ headers: { 'X-Linchang-Token': token } });
+let world = null, worldN = 0, making = false; const actor = new THREE.Group(); dummy.add(actor); const plate = web ? fx.label('训练假人', true) : null; if (plate) { plate.position.y = .62; dummy.add(plate); } const auth = () => ({ headers: { 'X-Linchang-Token': token } });
 const OWN = { who_bear: '#b5793f', who_cat: '#e0964a', who_rabbit: '#e9dccb', who_bird: '#4a5a78', who_wizard: '#9a78c8', who_captain: '#d9785a', who_crown: '#e79ab0', who_robot: '#7dc8e8', who_dragon: '#6fae5c', who_snow: '#d9534a', who_cap: '#c99b6a', ghost: '#e6e4f2' };
 async function makeWorld(ask) {
   if (making) return botSay('上一个故事还在做，等我一下。'); making = true; let told = '';
@@ -797,7 +829,7 @@ async function makeWorld(ask) {
       let w = await (await fetch('/v1/world', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Linchang-Token': token }, body: JSON.stringify({ ask, manifest: MANIFEST }) })).json(); if (w.error) return botSay(w.error);
       while (!['done', 'refused'].includes(w.state)) { if (w.say && w.say !== told) botSay(told = w.say); await new Promise(ok => setTimeout(ok, 700)); w = await (await fetch('/v1/world/' + w.id, auth())).json(); if (w.error) return botSay('故事没有做出来，再说一次试试。'); }
       if (w.state === 'refused') return botSay(w.say); const tried = playWorld(w.world, Powers, Quest); window.lastWorldTry = tried; if (!tried.ok) { console.warn('a made world could not be played to the end', tried); continue; }
-      say(`我先自己玩了一遍，${tried.paths} 种走法，${tried.endings.length} 个结局都到得了　${w.seconds} 秒做好`, 'bot'); w.world.id = w.id; fetch('/v1/worlds/' + w.id, { method: 'POST', ...auth() }).then(showTold).catch(() => {}); enterWorld(w.world); return;
+      say(`我先自己玩了一遍，${tried.paths} 种走法，${tried.endings.length} 个结局都到得了　${w.seconds} 秒做好`, 'bot'); w.world.id = w.id; fetch('/v1/worlds/' + w.id, { method: 'POST', ...auth() }).then(showTold).catch(() => {}); enterWorld(w.world, /没编成|编不了/.test(w.say || '') ? w.say : ''); return;
     }
     botSay('这个故事我没写通，换个说法再试一次。');
   } catch (e) { botSay('故事没有做出来：' + e.message); } finally { making = false; }
@@ -821,8 +853,9 @@ async function follow(job, n, picture, model) {
 }
 const BIG = { box: 1.2, key: .6, tool: .85, trick: .8, wish: .8, goal: 3.4, place: 1.1, note: .6, bait: .75, treat: .7 }, FIXED = ['box', 'goal', 'place'];
 function addStory(t, x, y, z) { const p = addProp({ name: t.card.id, model: t.card.model, shape: t.shape, color: t.color, scale: BIG[t.role] || .8, job: t.card.model ? '' : t.job }, new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0)); p.card = t.card; p.story = true; p.name = t.card.zh; p.role = t.role; if (t.role === 'place') p.color = t.color; p.tag = fx.label(t.card.zh); scene.add(p.tag); return p; }
-function enterWorld(w) {
-  leaveWorld(false); const n = ++worldN; world = w; voice.hush(); if (props.size) botSay('进故事了，刚才的东西我先收起来。'); clearProps(); if (engine.rules.length) engine.clear(); for (const k of Object.keys(magic.counts)) delete magic.counts[k]; fx.look(w.look); const get = r => w.things.find(t => t.role === r);
+// first: what the player has to hear before the story begins, for example that it is not the one that was asked for
+function enterWorld(w, first = '') {
+  leaveWorld(false); const n = ++worldN; world = w; voice.hush(); if (first) botSay(first); if (props.size) botSay('进故事了，刚才的东西我先收起来。'); clearProps(); if (engine.rules.length) engine.clear(); for (const k of Object.keys(magic.counts)) delete magic.counts[k]; fx.look(w.look); const get = r => w.things.find(t => t.role === r);
   let c = 0; for (const b of blocks.values()) { b.home = b.home || b.object.position.toArray(); held.delete(b.id); falling.delete(b.id); setMiddle(b, -1.62 + .3 * c++, b.half, 2.55); }         // the room's own cubes make place
   clues = []; showClues(); thiefLook = null; quest.stop(); Object.assign(charAt, w.kind === 'escort' ? { x: 1.3, z: -.1 } : { x: .82, z: .35 });
   const FLOOR = { box: [[-1.3, -.45]], wish: [[-.25, .45]], goal: [[-1.5, 1.05]], place: [[-1.05, .15], [-.4, .15], [.25, .15]] }, ON = { tool: 'surface:table_1', trick: 'surface:table_1', bait: 'surface:table_1', key: 'surface:sofa_1', treat: 'surface:sofa_1' }; const nth = {};
@@ -832,8 +865,10 @@ function enterWorld(w) {
   }
   const goal = byRole('goal'); if (goal) goal.holder.rotation.y = .9;
   if (w.thief && w.thief.zh) { if (w.thief.model) loadModel(w.thief.model).then(m => { thiefLook = () => m.clone(true); }).catch(() => {}); follow(w.thief.job, n, t => { thiefLook = () => new THREE.Mesh(new THREE.PlaneGeometry(t.image.width / t.image.height, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .05, side: THREE.DoubleSide, toneMapped: false })); }, name => loadModel(name).then(m => { thiefLook = () => m.clone(true); }).catch(() => {})); }
+  // Seen from a little higher, so that what stands on the floor before the player is not behind the buttons.
+  if (web && !headset.on) { EYE.set(0, 1.6, 2.6); yaw = 0; pitch = -.36; }
   // The character: until its picture is there, a shape with eyes and a name.
-  actor.clear(); document.body.classList.add('inworld'); const eyes = new THREE.Group(); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.028, 14, 10), new THREE.MeshBasicMaterial({ color: '#111' })); e.position.set(s * .06, .2, .145); eyes.add(e); } actor.userData.color = new THREE.Color(w.look.light).lerp(new THREE.Color('#ff8a7a'), .45); const figure = buildShape(w.speaker.shape, OWN[w.speaker.shape] || actor.userData.color); if (figure) { fit(figure, .95); figure.rotation.y = Math.PI; figure.position.y = -.41; actor.add(figure); } else actor.add(eyes); dummy.material.visible = !figure; const tag = fx.label(w.speaker.name, true); tag.position.y = .62; dummy.add(tag); actor.userData.tag = tag; const target = MANIFEST.targets.find(t => t.id === 'dummy_1'); target.name = w.speaker.name; target.words = [w.speaker.name, '他', '她']; dummy.userData.target.name = w.speaker.name;
+  if (plate) plate.visible = false; actor.clear(); document.body.classList.add('inworld'); const eyes = new THREE.Group(); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.028, 14, 10), new THREE.MeshBasicMaterial({ color: '#111' })); e.position.set(s * .06, .2, .145); eyes.add(e); } actor.userData.color = new THREE.Color(w.look.light).lerp(new THREE.Color('#ff8a7a'), .45); const figure = buildShape(w.speaker.shape, OWN[w.speaker.shape] || actor.userData.color); if (figure) { fit(figure, .95); figure.rotation.y = Math.PI; figure.position.y = -.41; actor.add(figure); } else actor.add(eyes); dummy.material.visible = !figure; const tag = fx.label(w.speaker.name, true); tag.position.y = .62; dummy.add(tag); actor.userData.tag = tag; const target = MANIFEST.targets.find(t => t.id === 'dummy_1'); target.name = w.speaker.name; target.words = [w.speaker.name, '他', '她']; dummy.userData.target.name = w.speaker.name;
   const dress = name => loadModel(name).then(m => { if (n !== worldN) return; fit(m, .95); const g = new THREE.Group(); g.add(m); g.position.y = -.41; actor.clear(); actor.add(g); dummy.material.visible = false; }).catch(() => {});
   if (w.look.picture) new THREE.TextureLoader().load(w.look.picture, t => n === worldN && fx.setWindow(t)); if (w.speaker.model) dress(w.speaker.model);          // a world that was kept, with everything already made
   follow(w.look.job, n, t => fx.setWindow(t), null);
@@ -842,31 +877,35 @@ function enterWorld(w) {
   $('worldname').textContent = w.title; beginStory(w.story);
 }
 function leaveWorld(back = true) {
-  if (!world) return; quest.stop(); clues = []; showClues(); world = null; worldN++; for (const p of [...props.values()]) if (p.story) removeProp(p, true); fx.look(null); actor.clear(); document.body.classList.remove('inworld'); dummy.material.visible = true; if (actor.userData.tag) dummy.remove(actor.userData.tag); const target = MANIFEST.targets.find(t => t.id === 'dummy_1'); target.name = '训练假人'; target.words = ['假人']; dummy.userData.target.name = '训练假人'; $('worldname').textContent = ''; dummy.rotation.set(0, 0, 0); for (const b of blocks.values()) if (b.home) { setMiddle(b, ...b.home); b.home = null; } if (back) startStory('/sim/story_gate.json');
+  if (!world) return; quest.stop(); clues = []; showClues(); world = null; worldN++; for (const p of [...props.values()]) if (p.story) removeProp(p, true); fx.look(null); actor.clear(); if (plate) plate.visible = true; document.body.classList.remove('inworld'); dummy.material.visible = true; if (actor.userData.tag) dummy.remove(actor.userData.tag); const target = MANIFEST.targets.find(t => t.id === 'dummy_1'); target.name = '训练假人'; target.words = ['假人']; dummy.userData.target.name = '训练假人'; $('worldname').textContent = ''; dummy.rotation.set(0, 0, 0); for (const b of blocks.values()) if (b.home) { setMiddle(b, ...b.home); b.home = null; } if (back) { if (web) { tale = null; $('story').innerHTML = ''; speech.hidden = true; speechUntil = 0; } else startStory('/sim/story_gate.json'); }
 }
 function openBox(prop, again = false) {
   if (!prop || prop.open && !again) return; prop.open = true; const t = thing(prop.id), m = middle(t); fx.run('burst', { x: m.x, y: m.y, z: m.z, radius: .7, color: '#ffd166' }); fx.sound('open'); fx.run('light', { id: prop.id, color: '#ffd166', range: 2, seconds: 12 }); if (prop.role === 'goal') { prop.holder.rotation.y += 1.1; return; } const inside = prop.card.lock.inside; say(`${esc(nameOf(prop.id))}打开了`, 'rule');
   const t2 = world && world.things.find(x => x.card.id === inside.card); if (t2) { const p = addStory(t2, m.x, m.y + t.half + .1, m.z); lifted.set(p.id, { t: thing(p.id), until: seconds() + 2.2, top: m.y + t.half + .35, then: new THREE.Vector3(.5, .8, 1.1) }); } else if (inside.model) applyPower({ op: 'spawn', model: inside.model, count: inside.count }, '', prop.card, null, m);
 }
 function worldTick(dt, now) {
-  if (world) questTick(dt, now); zoneTick(now); if (seconds() - markedAt > .15) markPlace.visible = false; offerTick(dt); carryByMouse(dt); handTouch(now); magic.tick(now, dt, [...held.keys()]); for (const [id, l] of lifted) { const t = thing(id); if (!t || held.has(id) || bearer.holding === id) { lifted.delete(id); continue; } const m = middle(t); setMiddle(t, m.x, m.y + (l.top + Math.sin(now * 2.2) * .03 - m.y) * Math.min(1, dt * 2.5), m.z); t.object.rotation.y += dt; if (now > l.until) { lifted.delete(id); t.object.rotation.set(0, 0, 0); drop(t, l.then || new THREE.Vector3()); } }
+  lead(dt); if (world) questTick(dt, now); zoneTick(now); if (seconds() - markedAt > .15) markPlace.visible = false; offerTick(dt); carryByMouse(dt); handTouch(now); magic.tick(now, dt, [...held.keys()]); for (const [id, l] of lifted) { const t = thing(id); if (!t || held.has(id) || bearer.holding === id) { lifted.delete(id); continue; } const m = middle(t); setMiddle(t, m.x, m.y + (l.top + Math.sin(now * 2.2) * .03 - m.y) * Math.min(1, dt * 2.5), m.z); t.object.rotation.y += dt; if (now > l.until) { lifted.delete(id); t.object.rotation.set(0, 0, 0); drop(t, l.then || new THREE.Vector3()); } }
   fx.tick(dt, now, id => { const t = thing(id); return t && (!props.get(id) || props.has(id)) ? middle(t) : null; }); for (const p of props.values()) if (p.tag) { const m = middle(thing(p.id)); p.tag.position.set(m.x, m.y + thing(p.id).half + .09, m.z); p.tag.visible = !(mouseHeld() && mouseHeld().t.id === p.id); }
   const h = mouseHeld(), id = h ? h.t.id : [...held.keys()][0], c = id && (props.get(id) || {}).card, text = id ? `手里是${nameOf(id)}。${c && c.tells ? c.tells + '。' : ''}` + (h ? '<kbd>F</kbd> 用　<kbd>G</kbd> 放下或交给对方　<kbd>T</kbd> 扔' : '') : hover.kind === 'prop' || blocks.has(hover.id) ? `<kbd>F</kbd> 拿起${esc(nameOf(hover.id))}` : ''; if (text !== worldTick.text) { worldTick.text = text; $('inhand').innerHTML = text; $('inhand').hidden = !text; }
 }
 // ---------- thieves, a companion on the way, and things to find: what quest.js decides, shown and played ----------
-const quest = new Quest({ scene: botScene, where: whereIs, move(x, z) { charAt.x = x; charAt.z = z; }, count: n => magic.count(n), fx: questFx }); const flock = new Map(); const charAt = { x: .82, z: .35 }; let clues = [];
+// On the web page nobody walks ahead of the character. A click on the gate sends an unseen leader there, a little at a time, and the character goes after it as it would after the player.
+let leader = null; const led = () => web && !camOn && !headset.on && !!world && !!quest.task && quest.task.kind === 'escort';
+function questScene() { const s = botScene(); if (led()) { leader = leader || { x: charAt.x, z: charAt.z, go: false }; s.player = { x: leader.x, z: leader.z }; } return s; }
+function lead(dt) { if (!led()) { leader = null; return; } if (!leader || !leader.go) return; const g = quest.task.goal, dx = g.x - leader.x, dz = g.z - leader.z, far = Math.hypot(dx, dz); if (far < .25 || Math.hypot(leader.x - charAt.x, leader.z - charAt.z) > 1.25) return; const k = Math.min(far, .6 * dt) / far; leader.x += dx * k; leader.z += dz * k; }
+const quest = new Quest({ scene: questScene, where: whereIs, move(x, z) { charAt.x = x; charAt.z = z; }, count: n => magic.count(n), fx: questFx }); const flock = new Map(); const charAt = { x: .82, z: .35 }; let clues = [];
 const storyProp = id => [...props.values()].find(p => p.story && p.card.id === id); const byRole = r => [...props.values()].find(p => p.story && p.role === r);
 function whereIs(id) { if (id === 'character') return { x: charAt.x, y: .55, z: charAt.z }; const p = storyProp(id); if (!p) return null; const m = middle(thing(p.id)); return { x: m.x, y: m.y, z: m.z }; }
 function questFx(kind, f) {
   if (kind === 'foe') { const g = new THREE.Group(), body = thiefLook ? thiefLook() : buildShape(world.thief.shape, '#6a5b8f'); fit(body, .3); body.position.y -= .14; g.add(body); g.position.set(f.x, f.y, f.z); g.userData.target = { id: f.id, name: world.thief.zh }; scene.add(g); pickable.push(g); flock.set(f.id, { g, f, body, t: 0 }); fx.sound('beam'); if (seconds() - calledAt > 7) { calledAt = seconds(); botSay(`${sideOf(f.x, f.z)}来了一个${world.thief.zh}！`); } return; }
   const w = f && flock.get(f.id);
   if (kind === 'gone' && w) { scene.remove(w.g); pickable.splice(pickable.indexOf(w.g), 1); flock.delete(f.id); } else if (kind === 'stopped' && w) { fx.sparks(w.g.position, '#ffffff', 12, 1.5); fx.sound('hit'); }
-  else if (kind === 'took' && w) { fx.sparks(w.g.position, '#ff7b54', 16, 1.6); fx.sound('burst'); } else if (kind === 'fed') { for (const x of flock.values()) fx.sparks(x.g.position, '#ff9fd0', 16, 1); fx.sound('good'); }
+  else if (kind === 'took' && w) { fx.sparks(w.g.position, '#ff7b54', 16, 1.6); fx.sound('burst'); if (quest.task && quest.task.kind === 'guard' && quest.lost <= quest.task.most) botSay(Guide.stolen); } else if (kind === 'fed') { for (const x of flock.values()) fx.sparks(x.g.position, '#ff9fd0', 16, 1); fx.sound('good'); }
   else if (kind === 'wait') speak('等等我，别走那么快！'); else if (kind === 'scared') { speak(`哇，${world.thief.zh}！别过来！`); charFx.scareStill = { until: performance.now() + 2200 }; }
   else if (kind === 'right') { const p = storyProp(f); if (p) { p.open = true; openBox(p, true); } } else if (kind === 'wrong') { const p = storyProp(f); if (p) { p.open = true; const m = middle(thing(p.id)); fx.sparks(m, '#9aa0ad', 14, .8); fx.sound('empty'); tell(`${p.name}是空的。`, 'rule'); p.holder.rotation.z = .5; } }
 }
 const slap = id => quest.hit(id, seconds());
-function openPlace(p) { if (reachTo(p.id) > 2.8) return tell('再走近一点才够得到。', 'err'); if (!quest.open(p.card.id, seconds()) && !p.open) tell('先听听它怎么说。', 'rule'); }
+function openPlace(p) { if (reachTo(p.id) > ARM) return tell('再走近一点才够得到。', 'err'); if (!quest.open(p.card.id, seconds()) && !p.open) tell('先听听它怎么说。', 'rule'); }
 function readNote(p) { const text = quest.look(p.card.id, seconds()); if (!text) return; if (!clues.includes(text)) clues.push(text); botSay(`${p.name}上写着：${text}`); showClues(); }
 function showClues() { $('clues').hidden = !clues.length; $('clues').innerHTML = '<b>线索</b>' + clues.map(c => `<div>${esc(c)}</div>`).join(''); }
 function feedThem(id) { const p = props.get(id); if (!p || p.role !== 'bait' || !quest.feed(seconds())) return false; held.delete(id); removeProp(p); return true; }
@@ -927,7 +966,7 @@ async function handsOn() {
   if (camOn) { camOn = false; hands.talks = true; if (rec && rec.heard) cancelTalk(); $('cam').hidden = true; $('hands').classList.remove('on'); micClose(); useHands(performance.now() / 1000, null, null); $('video').srcObject?.getTracks().forEach(t => t.stop()); return; }
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360, facingMode: 'user' } }); }
   // Without a camera one still plays, by voice or by typing.
-  catch (e) { say('摄像头不可用：' + esc(e.message), 'err'); if (web) micReady().catch(() => {}); introduce(); return setTimeout(() => botSay(Guide.noCamera), 1000); }
+  catch (e) { say('摄像头不可用：' + esc(e.message), 'err'); if (!web) return introduce(); micReady().catch(() => {}); if (!known) { known = true; setTimeout(() => { wave = seconds(); botSay(Guide.noCamera); }, 900); } return; }
   micReady().catch(e => say('麦克风不可用：' + esc(e.message), 'err'));
   camOn = true; hands.talks = false; introduce(); $('cam').hidden = false; $('hands').classList.add('on'); const v = $('video'); v.srcObject = stream; await v.play();
   const shot = document.createElement('canvas'), g = shot.getContext('2d'), bones = $('bones');
@@ -997,8 +1036,8 @@ function frame(now, xr) {
   if (jumpStart) { const t = (now - jumpStart.t) / 900; jumpY = t >= 1 ? 0 : jumpStart.h * 4 * t * (1 - t); if (t >= 1) jumpStart = null; }
   if (!headset.on) walk(Math.min(dt, 100) / 1000); else if (at) { EYE.copy(at.eye); yaw = at.yaw; pitch = at.pitch; } voice.tick(); fall(Math.min(dt, 50) / 1000); drawBot(Math.min(dt, 100) / 1000); drawSpeech();
   { const f = on(playerFx, 'float'), z = on(playerFx, 'size'); floatY += ((f ? Math.min(1.1, f.amount) + Math.sin(now / 600) * .05 : 0) - floatY) * Math.min(1, dt / 500); tall += ((z ? Math.max(.25, Math.min(1.55, z.amount)) : 1) - tall) * Math.min(1, dt / 350); }
-  // In a headset the picture must follow the head and nothing else, so what lifts or shrinks the player shows only on the flat page.
-  if (headset.on) { if (at) { camera.position.copy(EYE); camera.quaternion.copy(at.turn); camera.updateMatrixWorld(); } inHeadset(xr, now / 1000, Math.min(dt, 100) / 1000); } else { camera.position.set(EYE.x, EYE.y * tall + jumpY + floatY, EYE.z); camera.rotation.set(pitch, yaw, 0, 'YXZ'); camera.updateMatrixWorld(); }
+  // In a headset the picture must follow the head and nothing else. What lifts the player makes the things of the game sink a little there; the real room stays still.
+  if (headset.on) { headset.raise((jumpY + floatY) * .5); if (at) { camera.position.copy(EYE); camera.quaternion.copy(at.turn); camera.updateMatrixWorld(); } inHeadset(xr, now / 1000, Math.min(dt, 100) / 1000); } else { camera.position.set(EYE.x, EYE.y * tall + jumpY + floatY, EYE.z); camera.rotation.set(pitch, yaw, 0, 'YXZ'); camera.updateMatrixWorld(); }
   if (grownUntil && now > grownUntil) { dummy.scale.setScalar(1); grownUntil = 0; }
   moveDummy(now, Math.min(dt, 100) / 1000); hover = pick(); worldTick(Math.min(dt, 100) / 1000, now / 1000);
   engine.tick(now / 1000); if (tale) tale.tick(now / 1000);
@@ -1019,7 +1058,7 @@ const headset = new Headset({ renderer, scene, z: 1.6, hide: surfaces.filter(s =
 function solidHands(yes) { for (const d of Object.values(drawn)) { Object.assign(d.m, { colorWrite: !yes, depthTest: yes, depthWrite: true, transparent: !yes }); d.m.needsUpdate = true; for (const o of [...d.balls, ...d.bones]) o.renderOrder = yes ? -10 : 5; } }
 let blind = 0;
 async function enterHeadset() {
-  await headset.enter(); hands.talks = false; solidHands(true); voice.wake(); blind = seconds() + 10; if (!bearer.holding) Object.assign(bearer, { x: -.85, z: .35 }); let heard = web ? !!web.hears : true;
+  await headset.enter(); hands.talks = false; solidHands(true); voice.wake(); blind = seconds() + 10; if (!bearer.holding) Object.assign(bearer, { x: -1.05, z: .1 }); let heard = web ? !!web.hears : true;
   // Who cannot be heard is shown the board at once, without the promise that one only has to speak.
   // A browser may say that it hears and then fail every time, which shows within two seconds.
   let met = false; const deaf = () => { heard = false; if (web) web.hears = false; if (met) botSay(Guide.deaf); }; setTimeout(() => { met = true; if (heard) return introduce(); if (known) return botSay(Guide.deaf); known = true; wave = seconds(); botSay(Guide.board(BOT.name)); }, heard ? 1500 : 900); if (heard && web) web.listen({ always: true, busy: () => !!voice.speaking || !!voice.now, start: () => { samples.length = 0; }, text: t => send({ text: t }, ...resolve(samples)), refused: deaf }); else if (heard) micReady().catch(deaf);
@@ -1030,11 +1069,11 @@ const PAGES = [['things', '想要什么'], ['stories', '玩什么'], ['help', '�
 function board() {
   const task = $('task').textContent, foot = web && !web.hears ? '用食指点一下，就等于说了这句话' : '直接说话就行，也可以用食指点';
   if (engine.pending) return ['要加这条规则吗？' + engine.pending.text, foot, ['就这样', '不要']];
-  if (world && tale) return [(task ? task + '。' : '') + (tale.beat.end ? '故事讲完了' : tale.beat.goal), clues.length ? clues[clues.length - 1].slice(0, 30) : foot, ['现在要干什么', '这个怎么用', '来一把冰冻枪', '再来一次', '结束故事', '房间摆正']];
+  if (world && tale) return [(task ? task + '。' : '') + (tale.beat.end ? '故事讲完了' : goalOf(tale.beat)), clues.length ? clues[clues.length - 1].slice(0, 30) : foot, [headset.on && [...held.keys()].some(wanted) ? '交给' + world.speaker.name : '现在要干什么', '这个怎么用', '来一把冰冻枪', '再来一次', '结束故事', '房间摆正']];
   return [PAGES[leaf][1], foot, [...SAY[PAGES[leaf][0]], '换一页', '退出']];
 }
 function chosen(text) {
-  fx.sound('open'); trace('board ' + text); if (text === '换一页') { leaf = (leaf + 1) % PAGES.length; return; } if (text === '退出') return headset.leave(); if (text === '房间摆正') return headset.recentre(); send({ text }, ...resolve(samples));
+  fx.sound('open'); trace('board ' + text); if (text === '换一页') { leaf = (leaf + 1) % PAGES.length; return; } if (text === '退出') return headset.leave(); if (world && text === '交给' + world.speaker.name) { const id = [...held.keys()].find(wanted); if (id) giveTo(id); return; } if (text === '房间摆正') return headset.recentre(); send({ text }, ...resolve(samples));
 }
 // What the headset gave us, on the page after leaving. It helps whoever reports what did not work.
 function showTrip(told) {
@@ -1048,17 +1087,30 @@ function inHeadset(xr, now, dt) {
   if (h.left || h.right) blind = Infinity; else if (blind !== Infinity && seconds() > blind) { blind = seconds() + 30; botSay(Guide.blind); }
   // What the player points at: what a stretched finger covers, else what stands in the middle of the view.
   const side = ['right', 'left'].find(k => seen[k] && poseOf(seen[k]) === 'point'), p = side && ends(side).project(camera); mouse.set(p ? p.x : 0, p ? p.y : 0);
-  headset.board.follow(EYE, yaw, dt); headset.board.fill(...board()); headset.board.touch({ left: ends('left'), right: ends('right') }, now);
+  headset.board.follow(EYE.clone().setY(EYE.y - (headset.up || 0)), yaw, dt); headset.board.fill(...board()); headset.board.touch({ left: ends('left'), right: ends('right') }, now);
   headset.says.character.show(speech.hidden ? '' : speech.textContent, new THREE.Vector3(dummy.position.x, dummy.position.y + .72 * dummy.scale.y, dummy.position.z), EYE); headset.says.companion.show(bubble.hidden ? '' : bubble.textContent, new THREE.Vector3(bearer.x, botY + .42, bearer.z), EYE);
   if (fx.floor) { fx.floor.material.transparent = true; fx.floor.material.opacity = .5; }        // the real floor stays to be seen
+}
+
+// ---------- the web page for somebody who sees it for the first time: things to say as buttons, and four arrows to look round and walk ----------
+if (web) {
+  Guide.button = '点一下它，就能拿起来。'; Guide.press = short => /扣食指|挥一下/.test(short) ? '拿着它点一下目标' : '拿着它再点一下'; document.body.classList.add('web');
+  const chips = document.createElement('div'), pad = document.createElement('div'); chips.id = 'chips'; pad.id = 'pad'; document.body.append(chips, pad); let key = '';
+  for (const [sign, code, what] of [['↰', 'ArrowLeft', '向左转'], ['↑', 'KeyW', '往前走'], ['↱', 'ArrowRight', '向右转'], ['↓', 'KeyS', '往后退']]) { const b = document.createElement('button'); b.textContent = sign; b.title = b.ariaLabel = what; b.addEventListener('pointerdown', e => { e.preventDefault(); keys.add(code); }); for (const x of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(x, () => keys.delete(code)); pad.append(b); }
+  const mine = () => [...held.keys()].find(i => props.has(i) || blocks.has(i));
+  setInterval(() => {
+    if (headset.on) return; const [head, , list] = board(), id = mine(), all = [...(id && held.get(id).mouse ? ['放下', '扔掉', ...(world ? ['交给' + world.speaker.name] : [])] : []), ...list.filter(t => !['房间摆正', '退出'].includes(t))], k = head + '|' + all.join('|'); canvas.style.cursor = ['prop', 'target'].includes(hover.kind) ? 'pointer' : 'grab'; $('rules').hidden = !engine.rules.length; $('story').hidden = !world; if (k === key) return; key = k; chips.replaceChildren();
+    if (!world && !engine.pending) { const s = document.createElement('span'); s.textContent = head; chips.append(s); } else if (engine.pending) { const s = document.createElement('span'); s.textContent = head; chips.append(s); }
+    for (const t of all) { const b = document.createElement('button'); b.textContent = t; if (['放下', '扔掉'].includes(t) || t.startsWith('交给')) b.className = 'hand'; b.addEventListener('click', () => { voice.wake(); const now = mine(); if (t === '放下') { if (now) putKey(true); } else if (t === '扔掉') { if (now) putAway(now, true); } else if (world && t === '交给' + world.speaker.name) { if (now) giveTo(now); } else chosen(t); }); chips.append(b); }
+  }, 200);
 }
 renderer.setAnimationLoop(frame);
 
 // For automated checks: the same paths the keyboard and mouse use.
-window.sim = { headset, headsetHere, handShape, enterHeadset, chosen, botSay, introduce, frontOf, zoneOf, started, placeUnder, offers, covered, coveredBy, someone, aimed, help, byHand, voice, playAgain, actor, quest, flock, whereTarget: () => quest.task && whereIs(quest.task.kind === 'escort' ? 'character' : quest.task.target), charAt, slap, openPlace, byRole, feedThem, clues: () => clues, magic, fx, cards, world: () => world, makeWorld, enterWorld, leaveWorld, mouseTake, useKey, putKey, throwKey, giveTo, hoverIs: () => hover, playerFx, charFx, nameOf, thing, middle, dummy, lifted, bot: bearer, botLog, botScene, hands3d: () => seen, useHands, blocks, held, falling, eye: EYE, look: (y, p) => { yaw = y; pitch = p; }, story: () => tale, said, working, takeFrame, handLog, hands, send, props, surfaces, resolve, clearProps, engine, collect: id => props.has(id) && collect(props.get(id)), touchDummy, score: () => score, lockPlace(p) { lockedPlace = p; }, pointAt(x, y) { mouse.set(x, y); scene.updateMatrixWorld(true); camera.updateMatrixWorld(); return pick(); }, lock(p) { locked = p; }, state: () => ({ props: [...props.values()].map(p => ({ id: p.id, name: p.name, model: p.model, color: p.color, scale: +p.holder.scale.x.toFixed(2), pos: p.holder.position.toArray().map(v => +v.toFixed(2)), spot: (p.spot || p.holder.position).toArray().map(v => +v.toFixed(2)), waits: offers.has(p.id), loaded: !!(p.body && !p.body.isMesh) })), frozen: performance.now() < frozenUntil, dummyScale: dummy.scale.x }),
+window.sim = { yaw: () => yaw, headset, headsetHere, handShape, enterHeadset, chosen, botSay, introduce, frontOf, zoneOf, started, placeUnder, offers, covered, coveredBy, someone, aimed, help, byHand, voice, playAgain, actor, quest, flock, whereTarget: () => quest.task && whereIs(quest.task.kind === 'escort' ? 'character' : quest.task.target), charAt, slap, openPlace, byRole, feedThem, clues: () => clues, magic, fx, cards, world: () => world, makeWorld, enterWorld, leaveWorld, mouseTake, useKey, putKey, throwKey, giveTo, hoverIs: () => hover, playerFx, charFx, nameOf, thing, middle, dummy, lifted, bot: bearer, botLog, botScene, hands3d: () => seen, useHands, blocks, held, falling, eye: EYE, look: (y, p) => { yaw = y; pitch = p; }, story: () => tale, said, working, takeFrame, handLog, hands, send, props, surfaces, resolve, clearProps, engine, collect: id => props.has(id) && collect(props.get(id)), touchDummy, score: () => score, lockPlace(p) { lockedPlace = p; }, pointAt(x, y) { mouse.set(x, y); scene.updateMatrixWorld(true); camera.updateMatrixWorld(); return pick(); }, lock(p) { locked = p; }, state: () => ({ props: [...props.values()].map(p => ({ id: p.id, name: p.name, model: p.model, color: p.color, scale: +p.holder.scale.x.toFixed(2), pos: p.holder.position.toArray().map(v => +v.toFixed(2)), spot: (p.spot || p.holder.position).toArray().map(v => +v.toFixed(2)), waits: offers.has(p.id), loaded: !!(p.body && !p.body.isMesh) })), frozen: performance.now() < frozenUntil, dummyScale: dummy.scale.x }),
   project(v) { const p = v.clone().project(camera); return [p.x, p.y]; } };
 
 loadShapes(); const CN = {}; fetch('/sim/names.json').then(r => r.json()).then(d => Object.assign(CN, d)).catch(() => {});
-fetch('/sim/token').then(r => r.json()).then(d => { token = d.token || ''; showTold(); startStory('/sim/story_gate.json'); return fetch('/v1/health', { headers: { 'X-Linchang-Token': token } }); })
+fetch('/sim/token').then(r => r.json()).then(d => { token = d.token || ''; showTold(); if (!web) startStory('/sim/story_gate.json'); return fetch('/v1/health', { headers: { 'X-Linchang-Token': token } }); })
   .then(r => r.json()).then(d => { $('status').textContent = d.ok ? `就绪。模型库 ${d.models} 个，语音识别${d.asr ? '已加载' : '没有加载，只能打字'}` : '服务拒绝了连接'; })
   .catch(() => { $('status').textContent = '没有连上服务'; });
