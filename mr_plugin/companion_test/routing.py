@@ -6,17 +6,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'service'))
 import companion
 THINGS = [{'id': 'cube_1', 'name': '红色方块', 'words': ['红方块']}, {'id': 'cube_2', 'name': '蓝色方块', 'words': ['蓝方块']}, {'id': 'cube_3', 'name': '黄色方块', 'words': ['黄方块']},
           {'id': 'p1', 'name': '苹果', 'kind': 'prop', 'words': ['apple']}, {'id': 'p2', 'name': '苹果', 'kind': 'prop', 'words': ['apple']}, {'id': 'dummy_1', 'name': '训练假人', 'words': ['假人']}]
-WHO = {'name': '小临', 'words': ['小林', '小玲', '小灵'], 'asked': False, 'things': THINGS}
+WHO = {'name': '沐沐', 'words': ['木木', '慕慕', '目目'], 'asked': False, 'things': THINGS}
 SURF = [{'id': 'floor_1', 'label': 'floor'}, {'id': 'wall_1', 'label': 'wall'}, {'id': 'table_1', 'label': 'table'}, {'id': 'sofa_1', 'label': 'sofa'}]
 NONE, CUBE = {'kind': 'none'}, {'kind': 'target', 'id': 'cube_2', 'name': '蓝色方块'}; PROP = {'kind': 'prop', 'id': 'p1', 'name': 'apple'}
 step = lambda do, thing='', at='': (do, thing, at)
 # sentence, pointing, is it for the companion, what quick() should read ('stop', a list of steps, or None for the language model)
 CASES = [
-    ('小临，把红色方块给我', NONE, True, [step('carry', 'cube_1', 'player')]), ('小林把红方块递给我', NONE, True, [step('carry', 'cube_1', 'player')]), ('把蓝色方块放到沙发上', NONE, True, [step('carry', 'cube_2', 'surface:sofa_1')]),
-    ('帮我把黄色方块叠到红色方块上面', NONE, True, [step('carry', 'cube_3', 'on:cube_1')]), ('跟着我', NONE, True, [step('follow')]), ('停下', NONE, True, 'stop'), ('小临停', NONE, True, 'stop'), ('过来', NONE, True, [step('go', '', 'player')]),
-    ('小临，过来一下', NONE, True, [step('go', '', 'player')]), ('把这个给我', CUBE, True, [step('carry', 'cube_2', 'player')]), ('把它放到桌子上', CUBE, True, [step('carry', 'cube_2', 'surface:table_1')]),
-    ('帮我把方块都放到沙发上', NONE, True, None), ('你帮我捡三个苹果', NONE, True, None), ('帮我捡两个苹果', NONE, True, [step('collect', 'p1'), step('collect', 'p2')]), ('小临你叫什么名字', NONE, True, None), ('把苹果给我', NONE, True, None), ('帮我收拾一下地上的东西', NONE, True, None), ('帮我把地上的东西都收到桌子上', NONE, True, None), ('帮我看看沙发上有几个方块', NONE, True, None),
-    ('小临，把红色方块放到墙上', NONE, True, None), ('把除了红色以外的方块都搬到桌子上', NONE, True, None), ('小临', NONE, True, None),
+    ('沐沐，把红色方块给我', NONE, True, [step('carry', 'cube_1', 'player')]), ('木木把红方块递给我', NONE, True, [step('carry', 'cube_1', 'player')]), ('把蓝色方块放到沙发上', NONE, True, [step('carry', 'cube_2', 'surface:sofa_1')]),
+    ('帮我把黄色方块叠到红色方块上面', NONE, True, [step('carry', 'cube_3', 'on:cube_1')]), ('跟着我', NONE, True, [step('follow')]), ('停下', NONE, True, 'stop'), ('沐沐停', NONE, True, 'stop'), ('过来', NONE, True, [step('go', '', 'player')]),
+    ('沐沐，过来一下', NONE, True, [step('go', '', 'player')]), ('把这个给我', CUBE, True, [step('carry', 'cube_2', 'player')]), ('把它放到桌子上', CUBE, True, [step('carry', 'cube_2', 'surface:table_1')]),
+    ('帮我把方块都放到沙发上', NONE, True, None), ('你帮我捡三个苹果', NONE, True, None), ('帮我捡两个苹果', NONE, True, [step('collect', 'p1'), step('collect', 'p2')]), ('沐沐你叫什么名字', NONE, True, None), ('把苹果给我', NONE, True, None), ('帮我收拾一下地上的东西', NONE, True, None), ('帮我把地上的东西都收到桌子上', NONE, True, None), ('帮我看看沙发上有几个方块', NONE, True, None),
+    ('沐沐，把红色方块放到墙上', NONE, True, None), ('把除了红色以外的方块都搬到桌子上', NONE, True, None), ('沐沐', NONE, True, None),
     # not for the companion: these keep working as before
     ('来三个苹果', NONE, False, None), ('在桌子上放三个苹果', NONE, False, None), ('帮我放两个南瓜在桌子上', NONE, False, None), ('给我来一只独角兽', NONE, False, None), ('把它放到桌子上', PROP, False, None), ('把这个变成红色', PROP, False, None),
     ('把它变大', CUBE, False, None), ('每次捡到苹果就让假人冻住三秒', NONE, False, None), ('每次我拿起方块就来一个星星', NONE, False, None), ('让我跳一下', NONE, False, None), ('撤销', NONE, False, None), ('今天天气真好', NONE, False, None),

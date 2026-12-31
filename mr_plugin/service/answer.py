@@ -34,7 +34,7 @@ def simple(text, true):
     return best.replace('玩家', '你') + '。' if score >= 2 else ''
 
 
-def answer(text, true, name='小临'):
+def answer(text, true, name='沐沐'):
     """'' when there is nothing to go by."""
     if not true: return ''
     got = rules.ask(SYSTEM.replace('ME', name), {'PLAYER': text[:160], 'FACTS': true + HOW}, FORM, 120, temperature=0.2)

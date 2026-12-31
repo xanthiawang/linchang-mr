@@ -249,7 +249,7 @@ namespace Linchang
 
         // ---------- the companion ----------
         LinchangCompanionBody companion;
-        /// Put a companion into the room: it hears orders such as 小临，把红色方块放到沙发上 and carries them out. It can carry props and everything passed to
+        /// Put a companion into the room: it hears orders such as 沐沐，把红色方块放到沙发上 and carries them out. It can carry props and everything passed to
         /// RegisterGrabbable. Call it after SetSurfaces, so that it knows the floor and the furniture.
         public LinchangCompanionBody AddCompanion(Vector3 at)
         {
@@ -901,6 +901,7 @@ namespace Linchang
         internal Vector3 FacingNow { get { var f = Vector3.ProjectOnPlane(Anchor().forward, Vector3.up).normalized; return f.sqrMagnitude < 0.01f ? Vector3.forward : f; } }
         internal IEnumerable<string> HeldNow() { return held.Keys; }
         internal bool CompanionHolds(string id) { return companion != null && companion.Mind != null && companion.Mind.Holding == id; }
+        internal string CompanionName => companion != null ? companion.companionName : "";
         internal void CompanionSays(string text) { if (companion != null) companion.Speak(text); else VoiceSays(text); }
         internal void CharacterSays(string text) { if (tale != null) Tell(text); }
         // ---------- telling the player ----------

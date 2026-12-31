@@ -110,7 +110,7 @@ namespace Linchang
         internal List<string> SpokenWords()
         {
             var o = new List<string>(); void Put(string w) { if (!string.IsNullOrEmpty(w) && !o.Contains(w) && System.Text.RegularExpressions.Regex.IsMatch(w, "^[\u4e00-\u9fff]{2,8}$")) o.Add(w); }
-            if (World != null) { Put(World.speaker.name); Put(World.thief.zh); foreach (var t in World.things) Put(t.card.zh); } foreach (var one in sdk.ThingsNow()) if (one.kind != "character") Put(sdk.NameOf(one.id)); Put("机器人"); return o;
+            if (World != null) { Put(World.speaker.name); Put(World.thief.zh); foreach (var t in World.things) Put(t.card.zh); } foreach (var one in sdk.ThingsNow()) if (one.kind != "character") Put(sdk.NameOf(one.id)); Put("机器人"); if (sdk.CompanionName != "") Put(sdk.CompanionName); return o;
         }
         // Nobody holds a hand as steady as a gun rest: a character or a thief less than 12 degrees off is what was meant.
         Vector3 Helped(string id, Vector3 from, Vector3 dir)

@@ -20,8 +20,8 @@ namespace Linchang
 
     public class LinchangCompanionBody : MonoBehaviour
     {
-        [Tooltip("What the player calls it.")] public string companionName = "小临";
-        [Tooltip("Other ways speech recognition may write the name.")] public string[] alsoCalled = { "小林", "小玲", "小灵", "小凌" };
+        [Tooltip("What the player calls it.")] public string companionName = "沐沐";
+        [Tooltip("Other ways speech recognition may write the name.")] public string[] alsoCalled = { "木木", "木暮", "暮暮", "慕慕", "目目", "穆穆", "牧牧", "睦睦", "姆姆", "步步", "MuMu", "mumu", "Mumu", "MUMU" };
         [Tooltip("Your own model. Its forward is +Z and its origin is at the chest. Leave empty for the small robot.")] public GameObject body;
         [Tooltip("Show what it says above its head.")] public bool showSpeech = true;
         [Tooltip("A prop it picks up counts for the player: the collect event is raised as if the player had taken it.")] public bool collectsForPlayer = true;

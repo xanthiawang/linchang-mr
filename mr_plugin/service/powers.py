@@ -221,7 +221,7 @@ WISHES = re.compile(r'(?:想要|要|需要|想|给我|来|变出?|生成|创建|
 
 def noun(text):
     """What the player called a new thing: 来一瓶喝了会飞的药水 -> 药水, 来一个扔出去会变出小鸡的蛋 -> 蛋, 来一把大扇子，能把东西吹走 -> 大扇子."""
-    parts = [p for p in re.split(r'[，,。；;！!？?]', re.sub(r'\s', '', text or '')) if p and p not in ('小临', '机器人')] or ['']; t = next((p for p in parts if WISHES.search(p)), parts[0])
+    parts = [p for p in re.split(r'[，,。；;！!？?]', re.sub(r'\s', '', text or '')) if p and p not in ('沐沐', '机器人')] or ['']; t = next((p for p in parts if WISHES.search(p)), parts[0])
     t = re.sub(r'(?:可以吗|好吗|行吗|好不好|行不行|吗|吧|呢|啊|呀)+$', '', t); m = WISHES.search(t); t = t[m.end():] if m else re.sub(r'^(?:请|麻烦你?|帮我|再|你|我)+', '', t)
     return re.sub(r'[^\u4e00-\u9fff]', '', t.split('的')[-1] or t)[-8:]
 
