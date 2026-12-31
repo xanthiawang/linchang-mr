@@ -12,7 +12,8 @@ else: voices.mkdir(); (voices / 'list.json').write_text('[]')
 for f in M.glob('sim/*.js'): (OUT / 'sim' / f.name).write_text(f.read_text(encoding='utf-8').replace("from '/sim/", "from './"), encoding='utf-8')
 page = (M / 'sim/index.html').read_text(encoding='utf-8').replace('"/sim/three/', '"./sim/three/').replace('src="/sim/sim.js"', 'src="./sim/sim.js"').replace('<title>临场 MR 模拟房间</title>', '<title>临场 MR+AI 网页试玩</title>\n<meta name="description" content="说一句话，它就到你手边。混合现实游戏原型，用手和说话来玩。">').replace('</head>', '<link rel="icon" href="data:,">\n<script src="./web/backend.js"></script>\n</head>')
 assert '/sim/' not in re.sub(r'\./sim/', '', page), 'an absolute address is left'
-(OUT / 'index.html').write_text(page.replace('</body>', (HERE / 'cover.html').read_text(encoding='utf-8') + '</body>'), encoding='utf-8'); (OUT / 'web').mkdir(); shutil.copy2(HERE / 'backend.js', OUT / 'web')
+(OUT / 'index.html').write_text(page.replace('</body>', (HERE / 'cover.html').read_text(encoding='utf-8') + '</body>'), encoding='utf-8'); (OUT / 'web').mkdir(); shutil.copy2(HERE / 'backend.js', OUT / 'web'); shutil.copy2(HERE / 'start.sh', OUT)
+(OUT / 'start.ps1').write_text(re.sub(r'[^\x00-\x7f]', lambda m: '\\u%04x' % ord(m[0]), (HERE / 'start.ps1').read_text(encoding='utf-8')), encoding='ascii')
 for f in ('story_gate.json',): shutil.copy2(M / 'sim' / f, OUT / 'sim' / f)
 shutil.copy2(M / 'sdk/com.linchang.sdk/Runtime/Resources/LinchangShapes.json', OUT / 'sim/shapes.json'); (OUT / 'sim/names.json').write_text(json.dumps(quick.NAMES, ensure_ascii=False), encoding='utf-8')
 T = ROOT / 'node_modules/three'

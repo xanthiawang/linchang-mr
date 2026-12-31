@@ -96,6 +96,11 @@ BY_WORD = [('shake', '沙锤|沙槌|骰子|摇铃|风铃|铃|拨浪鼓|雪花球
            ('body', '披风|斗篷|衣|裙|袍|外套|毯|鞋|靴|袜|翅膀|背包|围巾|腰带|护甲|盔甲|徽章|项链'), ('squeeze', '书|日记|卷轴|地图|信|伞|盒|宝石|水晶|石头?|戒指|手镯|手环|贝壳|星星|皮球|玩偶|布偶|鸭子'), ('trigger', '枪|炮|弩|弓|发射器|喷壶|喷雾|喷头|吹风机|遥控器?|相机|照相机|手电筒?|电筒|灯|手机|计时器|打火机|电钻|吸尘器|话筒|麦克风')]
 
 
+# 摇一摇旁边的都会跳舞: the player has said how it is to be started, which counts more than what the thing is called.
+SAID_HOW = [('shake', '摇一?[摇晃下]|晃一?[晃下]'), ('swing', '挥一?[挥下]|挥动'), ('blow', '吹一?[吹下口]'), ('trigger', '扣(?:食指|扳机)'), ('squeeze', '捏一?[捏下]|握紧')]
+def said_how(text): return next((how for how, words in SAID_HOW if re.search(words, text or '')), '')
+
+
 def start_of(zh, p):
     """How this power of the thing called zh is started. Only for powers that the player starts."""
     if p.get('when') != 'use': return ''
@@ -134,7 +139,7 @@ def dress(card):
     """Fills in how each power is started and puts that into the sentence that explains the thing. For new cards and for those of stories made earlier."""
     said = card.get('tells', '').split('；')
     for n, p in enumerate(card.get('powers') or []):
-        p['start'] = start_of(card.get('zh'), p)
+        p['start'] = p.get('when') == 'use' and card.get('by') or start_of(card.get('zh'), p)
         if p['start'] and len(said) == len(card['powers']):
             for words in START.values():
                 if said[n].startswith(words): said[n] = START[p['start']] + said[n][len(words):]; break
@@ -245,8 +250,8 @@ def fixed_card(name, zh, text, manifest, lib):
         i, _, v = e.partition('=')
         if w in said and any(x['id'] == i for x in (me if on_me else others)): found = (i, float(v or 1)); break
     if not found: return None
-    start = start_of(zh, {'when': 'use', 'how': 'me' if on_me else 'shoot'}); how = 'me' if on_me else {'trigger': 'shoot', 'swing': 'beam', 'shake': 'burst', 'blow': 'burst'}.get(start, 'shoot')
-    p = clean_power({'when': 'use', 'how': how, 'color': '#66ccff', 'what': [{'op': 'effect', 'effect': found[0], 'amount': found[1], 'seconds': 8 if on_me else 5}]}, me, others, set(lib)); return dress({'id': name, 'zh': zh, 'model': name if name in lib else '', 'powers': [p], 'lock': {'key': '', 'inside': {'model': '', 'card': '', 'count': 1}}, 'missing': '', 'tells': tells([p], manifest), 'thought': ''}) if p else None
+    start = said_how(said) or start_of(zh, {'when': 'use', 'how': 'me' if on_me else 'shoot'}); how = 'me' if on_me else {'trigger': 'shoot', 'swing': 'beam', 'shake': 'burst', 'blow': 'burst'}.get(start, 'shoot')
+    p = clean_power({'when': 'use', 'how': how, 'color': '#66ccff', 'what': [{'op': 'effect', 'effect': found[0], 'amount': found[1], 'seconds': 8 if on_me else 5}]}, me, others, set(lib)); return dress({'by': said_how(said), 'id': name, 'zh': zh, 'model': name if name in lib else '', 'powers': [p], 'lock': {'key': '', 'inside': {'model': '', 'card': '', 'count': 1}}, 'missing': '', 'tells': tells([p], manifest), 'thought': ''}) if p else None
 
 
 def card(name, text, manifest, lib, use_cache=True):
@@ -270,7 +275,7 @@ def card(name, text, manifest, lib, use_cache=True):
     if not promise and not special: powers = []                             # an ordinary thing gets no made-up function
     if not all(fits(p, text, promise) for p in powers): powers, missing = [], missing or promise
     if powers and promise and not keeps(promise, powers, manifest): powers, missing = [], missing or promise
-    out = {'id': name, 'zh': zh, 'model': name if name in lib else '', 'powers': powers, 'lock': {'key': '', 'inside': {'model': '', 'card': '', 'count': 1}}, 'missing': missing, 'tells': tells(powers, manifest), 'thought': word(raw.get('thought'), 80)}
+    out = {'id': name, 'zh': zh, 'model': name if name in lib else '', 'powers': powers, 'lock': {'key': '', 'inside': {'model': '', 'card': '', 'count': 1}}, 'missing': missing, 'tells': tells(powers, manifest), 'thought': word(raw.get('thought'), 80), 'by': said_how(text)}
     dress(out)
     with LOCK:
         all_cards = load(); all_cards[key] = out; t = FILE.with_suffix('.tmp'); t.write_text(json.dumps(all_cards, ensure_ascii=False, indent=1), encoding='utf-8'); t.replace(FILE)

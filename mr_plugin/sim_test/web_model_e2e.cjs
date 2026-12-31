@@ -1,0 +1,19 @@
+// The web page together with a language model on this computer, started with web/start.sh: joins it from the cover, then asks for what nobody prepared: a thing with a
+// power of its own, a loosely worded order, and a story made on the spot, while the picture goes on moving. Run: SITE=http://127.0.0.1:8899/ PW_MODULE=<playwright> node web_model_e2e.cjs
+const { chromium } = require(process.env.PW_MODULE); const path = require('path'); const M = path.resolve(__dirname, '../../local/sim_test'), SITE = process.env.SITE;
+(async () => {
+  const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--autoplay-policy=no-user-gesture-required'] }), c = await b.newContext({ viewport: { width: 1280, height: 780 } }), errs = [], checks = [];
+  for (const name of ['local-network-access', 'loopback-network']) await c.grantPermissions([name], { origin: new URL(SITE).origin }).catch(() => {});
+  const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e).slice(0, 300))); const ok = (n, v, more = '') => { checks.push(!!v); console.log(v ? 'PASS' : 'FAIL', n, more); }, until = (f, a, ms = 20000) => p.waitForFunction(f, a, { timeout: ms, polling: 100 }).then(() => true, () => false);
+  const type = async s => { await p.fill('#text', s); await p.press('#text', 'Enter'); await p.evaluate(() => document.activeElement.blur()); };
+  await p.goto(SITE); await p.waitForFunction(() => !document.getElementById('bymouse').disabled, null, { timeout: 60000 }); await p.click('#connect'); ok('the page finds the model', await until(() => /接上了/.test(document.querySelector('#brainsays').textContent), null, 15000), await p.evaluate(() => document.querySelector('#brainsays').textContent)); await p.evaluate(() => document.querySelector('#brain').scrollIntoView()); await p.screenshot({ path: M + '/web_model_cover.png' });
+  await until(() => window.linchangWeb.ready, null, 60000); await p.click('#bymouse');
+  // how long the picture ever stands still
+  await p.evaluate(() => { window.gap = 0; let last = performance.now(); (function f() { const t = performance.now(); window.gap = Math.max(window.gap, t - last); last = t; requestAnimationFrame(f); })(); });
+  let t = Date.now(); await type('给我一个打喷嚏专用的神灯，摇一摇旁边的都会跳舞'); ok('a thing nobody prepared gets its power', await until(() => [...sim.props.values()].some(q => q.card?.powers?.length), null, 40000), ((Date.now() - t) / 1000).toFixed(1) + ' s ' + await p.evaluate(() => JSON.stringify([...sim.props.values()].map(q => [q.card?.zh, q.card?.tells]))));
+  t = Date.now(); await type('小临，桌上那个蓝颜色的家伙麻烦你挪到沙发那边去'); ok('a loosely worded order is carried out', await until(() => { const q = sim.blocks.get('cube_2').object.position; return q.x < -.4 && Math.abs(q.y - .47) < .05; }, null, 40000), ((Date.now() - t) / 1000).toFixed(1) + ' s');
+  t = Date.now(); await type('讲一个会飞的图书馆的故事'); ok('a story is made on the spot', await until(() => sim.world() && !/^w?$/.test(sim.world().title), null, 90000), ((Date.now() - t) / 1000).toFixed(0) + ' s ' + await p.evaluate(() => JSON.stringify([sim.world()?.title, sim.world()?.premise, sim.world()?.story.beats.length, sim.world()?.plain])));
+  const ready = await p.evaluate(async () => (await (await fetch('py/stories.json')).json()).map(w => w.title)); ok('and is none of those that were prepared', await p.evaluate(l => !l.includes(sim.world()?.title), ready)); await p.waitForTimeout(2500); await p.screenshot({ path: M + '/web_model_story.png' });
+  ok('the picture goes on meanwhile', await p.evaluate(() => window.gap) < 1500, 'longest stop ' + Math.round(await p.evaluate(() => window.gap)) + ' ms'); console.log('said:', (await p.evaluate(() => sim.voice.log.map(l => l.text))).join(' / ').slice(0, 700)); ok('no errors', !errs.length, errs.join(' | '));
+  console.log(`${checks.filter(Boolean).length} of ${checks.length}`); await b.close(); process.exit(checks.every(Boolean) ? 0 : 1);
+})();
