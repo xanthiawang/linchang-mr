@@ -8,29 +8,18 @@
   function Up { try { (Invoke-RestMethod "http://$Here/api/tags" -TimeoutSec 2).models.name } catch { $null } }
   function FindOllama { $c = Get-Command ollama -ErrorAction SilentlyContinue; if ($c) { return $c.Source }; $p = Join-Path $env:LOCALAPPDATA 'Programs/Ollama/ollama.exe'; if (Test-Path $p) { return $p }; return $null }
 
-  # which model
-  $Vram = 0; try { $Vram = [math]::Round(((nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits) | ForEach-Object { [int]$_ } | Measure-Object -Maximum).Maximum / 1024) } catch { }
-  $Ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB); $Slow = $false
-  if ($env:LINCHANG_MODEL) { $Model = $env:LINCHANG_MODEL }
-  elseif ($Vram -ge 12) { $Model = 'qwen3:14b' }
-  elseif ($Vram -ge 8) { $Model = 'qwen3:8b' }
-  elseif ($Ram -ge 15) { $Model = 'qwen3:8b'; $Slow = $true }
-  else { Say '\u8fd9\u53f0\u7535\u8111\u5e26\u4e0d\u52a8\u5408\u9002\u7684\u6a21\u578b\u3002\u7f51\u9875\u7684\u57fa\u7840\u73a9\u6cd5\u4e0d\u9700\u8981\u6a21\u578b\uff0c\u7167\u6837\u80fd\u73a9\u3002'; return }
-  $Size = if ($Model -eq 'qwen3:14b') { '9.3 GB' } elseif ($Model -eq 'qwen3:8b') { '5.2 GB' } else { '?' }
-  if ((Up) -match 'qwen3') { Say '\u5927\u6a21\u578b\u5df2\u7ecf\u5f00\u7740\u4e86\u3002\u56de\u5230\u7f51\u9875\uff0c\u70b9\u300c\u63a5\u4e0a\u6211\u7684\u5927\u6a21\u578b\u300d\u3002'; return }
+  # is this computer strong enough
+  $Model = 'qwen3:14b'; $Vram = 0; try { $Vram = ((nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits) | ForEach-Object { [int]$_ } | Measure-Object -Maximum).Maximum } catch { }
+  $Ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
+  if ($Vram -lt 11500 -and $Ram -lt 15) { Say '\u8fd9\u53f0\u7535\u8111\u7684\u5185\u5b58\u5e26\u4e0d\u52a8\u5927\u6a21\u578b\u3002\u4e0d\u88c5\u4e5f\u80fd\u73a9\uff0c\u6545\u4e8b\u4ece\u505a\u597d\u7684\u91cc\u9762\u6311\u3002'; return }
+  if ((Up) -contains $Model) { Say '\u5927\u6a21\u578b\u5df2\u7ecf\u5f00\u7740\u4e86\uff0c\u56de\u5230\u7f51\u9875\u5c31\u884c\u3002'; return }
 
   # Ollama and the model
   $Ollama = FindOllama
-  Write-Host ((T '\u8fd9\u53f0\u7535\u8111\uff1a{0} GB \u663e\u5b58\uff0c{1} GB \u5185\u5b58\u3002\u5408\u9002\u7684\u6a21\u578b\uff1a{2}\u3002') -f $Vram, $Ram, $Model)
-  if ($Slow) { Say '\u6ca1\u6709\u627e\u5230\u591f\u5927\u7684\u82f1\u4f1f\u8fbe\u663e\u5361\uff0c\u56de\u7b54\u4f1a\u5f88\u6162\u3002' }
-  if ($Model -eq 'qwen3:8b') { Say '\u5c0f\u4e00\u53f7\u7684\u6a21\u578b\u7f16\u51fa\u6765\u7684\u6545\u4e8b\u4f1a\u5dee\u4e00\u4e9b\uff0c\u6709\u65f6\u7f16\u4e0d\u6210\uff0c\u7f51\u9875\u4f1a\u6362\u4e00\u4e2a\u505a\u597d\u7684\u3002' }
+  if ($Vram -lt 11500) { Say '\u8fd9\u53f0\u7535\u8111\u8dd1\u5927\u6a21\u578b\u4f1a\u6bd4\u8f83\u6162\uff0c\u7f16\u4e00\u4e2a\u6545\u4e8b\u53ef\u80fd\u8981\u51e0\u5206\u949f\u3002' }
   $Store = if ($env:OLLAMA_MODELS) { $env:OLLAMA_MODELS } else { Join-Path $HOME '.ollama/models' }
-  $Have = Test-Path (Join-Path $Store ('manifests/registry.ollama.ai/library/' + $Model.Replace(':', '/')))
-  if (-not $Ollama -or -not $Have) {
-    if (-not $Ollama) { Say '\u8981\u88c5\uff1aOllama\uff0c\u8fd0\u884c\u5927\u6a21\u578b\u7684\u514d\u8d39\u8f6f\u4ef6\uff0c\u7528\u5b83\u5b98\u65b9\u7684\u5b89\u88c5\u811a\u672c\u3002' }
-    if (-not $Have) { Write-Host ((T '\u8981\u4e0b\u8f7d\uff1a{0}\uff0c{1}\uff0c\u53ea\u4e0b\u4e00\u6b21\u3002') -f $Model, $Size) }
-    $a = Read-Host (T '\u7ee7\u7eed\u5c31\u6309\u56de\u8f66\uff0c\u4e0d\u8981\u5c31\u8f93\u5165 n'); if ($a -like 'n*') { Say '\u597d\uff0c\u4ec0\u4e48\u90fd\u6ca1\u6709\u52a8\u3002'; return }
-  }
+  if (-not (Test-Path (Join-Path $Store 'manifests/registry.ollama.ai/library/qwen3/14b'))) { Say '\u5f00\u59cb\u88c5\u3002\u5927\u6a21\u578b qwen3:14b \u6709 9.3 GB\uff0c\u53ea\u4e0b\u8fd9\u4e00\u6b21\u3002\u4e0d\u60f3\u88c5\u4e86\u5c31\u6309 Control \u52a0 C\u3002' }
+  if (-not $Ollama) { Say '\u5148\u88c5 Ollama\uff0c\u8fd0\u884c\u5927\u6a21\u578b\u7684\u514d\u8d39\u8f6f\u4ef6\uff0c\u7528\u5b83\u5b98\u65b9\u7684\u5b89\u88c5\u811a\u672c\u3002' }
   if (-not $Ollama) {
     try { Invoke-RestMethod https://ollama.com/install.ps1 | Invoke-Expression } catch { Write-Host $_ }
     $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User'); $Ollama = FindOllama
@@ -44,7 +33,7 @@
     for ($n = 0; $n -lt 60; $n++) { try { Invoke-RestMethod "http://$Here/api/version" -TimeoutSec 2 | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } }
     if (-not ((Up) -contains $Model)) { & $Ollama pull $Model }
     if (-not ((Up) -contains $Model)) { Say '\u6a21\u578b\u6ca1\u6709\u4e0b\u8f7d\u5b8c\u3002\u518d\u8fd0\u884c\u4e00\u6b21\uff0c\u4f1a\u63a5\u7740\u4e0b\u3002'; return }
-    Write-Host ''; Say '\u597d\u4e86\uff0c\u5927\u6a21\u578b\u5f00\u7740\u3002'; Say '\u56de\u5230\u7f51\u9875 https://xanthiawang.github.io/linchang-mr/ \uff0c\u70b9\u300c\u63a5\u4e0a\u6211\u7684\u5927\u6a21\u578b\u300d\uff0c\u6d4f\u89c8\u5668\u95ee\u8981\u4e0d\u8981\u5141\u8bb8\u65f6\u9009\u5141\u8bb8\u3002'; Say '\u73a9\u7684\u65f6\u5019\u522b\u5173\u8fd9\u4e2a\u7a97\u53e3\u3002\u4e0d\u73a9\u4e86\uff0c\u6309 Control \u52a0 C \u6216\u8005\u5173\u6389\u7a97\u53e3\u3002'
+    Write-Host ''; Say '\u597d\u4e86\uff0c\u5927\u6a21\u578b\u5f00\u7740\u3002'; Say '\u56de\u5230\u7f51\u9875 https://xanthiawang.github.io/linchang-mr/ \uff0c\u5b83\u4f1a\u81ea\u5df1\u63a5\u4e0a\u3002'; Say '\u73a9\u7684\u65f6\u5019\u522b\u5173\u8fd9\u4e2a\u7a97\u53e3\u3002\u4e0d\u73a9\u4e86\uff0c\u6309 Control \u52a0 C \u6216\u8005\u5173\u6389\u7a97\u53e3\u3002'
     Wait-Process -Id $Server.Id
   } finally { if ($Server -and -not $Server.HasExited) { Stop-Process -Id $Server.Id -Force -ErrorAction SilentlyContinue }; $env:OLLAMA_HOST = $oldHost; $env:OLLAMA_ORIGINS = $oldOrigins }
 }

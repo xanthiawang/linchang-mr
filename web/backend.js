@@ -28,17 +28,25 @@ window.linchangWeb = (() => {
   };
   // ---------- a language model on the visitor's own computer, started with start.sh or start.ps1. Nothing is asked of it before the visitor says so. ----------
   // 28434 is the server of that script, which answers this page only; 11434 is an Ollama that the visitor has opened to this page.
-  const HOSTS = ['http://127.0.0.1:28434', 'http://127.0.0.1:11434'], GOOD = ['qwen3:14b', 'qwen3:8b', 'qwen3:4b']; let model = '', host = '';
+  const HOSTS = ['http://127.0.0.1:28434', 'http://127.0.0.1:11434'], NAME = 'qwen3:14b'; let model = '', host = '';
   const near = (path, how, ms) => real(path, { ...how, signal: AbortSignal.timeout(ms), targetAddressSpace: 'loopback' });
   const think = async body => { const r = await near(host + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }, 150000); if (!r.ok) throw Error(r.status + ' ' + (await r.text()).slice(0, 120)); return r.text(); };
   const allowed = async () => { for (const name of ['loopback-network', 'local-network-access']) try { return (await navigator.permissions.query({ name })).state; } catch { /* an older or another browser */ } return 'unknown'; };
   // Returns { model } or { why }. quiet: only when that can happen without the browser asking the visitor something.
   async function connect(quiet = false) {
-    if (!('Suspending' in WebAssembly)) return { why: 'browser' }; const may = await allowed(); if (may === 'denied') return { why: 'denied' }; if (quiet && may === 'prompt') return { why: 'quiet' }; let seen = false;
-    for (const h of HOSTS) { let l; try { const r = await near(h + '/api/tags', {}, quiet ? 2500 : 90000); if (!r.ok) continue; l = (await r.json()).models.map(x => x.name); } catch { continue; } seen = true;
-      const name = GOOD.find(g => l.includes(g)) || l.find(x => /^qwen3(\.\d)?:/.test(x)); if (!name) continue; host = h; model = name; if (brain) (await brain).connect(name); try { localStorage.setItem('linchang_model', '1'); } catch { /* asked again next time */ }
+    if (!('Suspending' in WebAssembly)) return { why: 'browser' }; const may = await allowed(); if (may === 'denied') return { why: 'denied' }; if (quiet && may === 'prompt') return { why: 'quiet' }; let seen = false, thought = false;
+    for (const h of HOSTS) { const t = performance.now(); let l; try { const r = await near(h + '/api/tags', {}, quiet ? 2500 : 90000); if (!r.ok) continue; l = (await r.json()).models.map(x => x.name); } catch { thought = thought || performance.now() - t > 1500; continue; } seen = true;
+      const name = l.includes(NAME) ? NAME : ''; if (!name) continue; host = h; model = name; if (brain) (await brain).connect(name); try { localStorage.setItem('linchang_model', '1'); } catch { /* asked again next time */ }
       near(h + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [], stream: false, think: false, keep_alive: '30m', options: { num_ctx: 8192 } }) }, 180000).catch(() => {}); return { model }; }
-    return { why: await allowed() === 'denied' ? 'denied' : seen ? 'nomodel' : 'absent' };
+    const now = await allowed(); return { why: now === 'denied' ? 'denied' : seen ? 'loading' : now === 'prompt' && thought ? 'unasked' : 'absent' };
+  }
+  // Chrome asks the visitor only when something answers at that address. Nobody there fails at once; an answer that took a while was somebody closing the question.
+  // The script has opened the server and is fetching the model. Asking for the same model joins that download and tells how far it is. tell(part from 0 to 1, bytes there, bytes in all)
+  async function follow(tell) {
+    const r = await real(HOSTS[0] + '/api/pull', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: NAME, stream: true }), targetAddressSpace: 'loopback' }), parts = new Map(); if (!r.ok) throw Error(String(r.status));
+    const from = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = '', shown = 0;
+    for (;;) { const { value, done } = await from.read(); if (done) break; const l = (rest + value).split('\n'); rest = l.pop(); for (const x of l) { if (!x.trim()) continue; const m = JSON.parse(x); if (m.error) throw Error(m.error); if (m.digest && m.total) parts.set(m.digest, [m.completed || 0, m.total]); }
+      if (performance.now() - shown > 300 && parts.size) { shown = performance.now(); const all = [...parts.values()].reduce((a, [c, t]) => [a[0] + c, a[1] + t], [0, 0]); tell(all[0] / all[1], ...all); } }
   }
   // ---------- hearing: the browser's own speech recognition. It must not hear the page itself, so it pauses while somebody in the game speaks. ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let run = null, wanted = null;
@@ -56,7 +64,7 @@ window.linchangWeb = (() => {
     const hand = await V.HandLandmarker.createFromOptions(set, { baseOptions: { modelAssetBuffer: handModel, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 }), face = faceModel && await V.FaceDetector.createFromOptions(set, { baseOptions: { modelAssetBuffer: faceModel, delegate: 'GPU' }, runningMode: 'VIDEO' }).catch(() => null); return { hand, face };
   })().catch(e => { eyes = null; throw e; });
   let turn = 0, lastFace = [];
-  return { load, see, think, connect, get model() { return model; }, hears: !!SR, ready: false,
+  return { load, see, think, connect, follow, get model() { return model; }, hears: !!SR, ready: false,
     // The same answer as /sim/hands: joints in parts of the picture, y upwards, and the box of the face as [middle, low, top].
     async find(video) {
       const { hand, face } = await see(), t = performance.now(), aspect = video.videoWidth / Math.max(1, video.videoHeight), r = hand.detectForVideo(video, t); if (face && turn++ % 6 === 0) { const b = (face.detectForVideo(video, t).detections || []).map(d => d.boundingBox).sort((a, b) => b.height - a.height)[0]; lastFace = b ? [(b.originX + b.width / 2) / video.videoWidth, 1 - (b.originY + b.height) / video.videoHeight, 1 - b.originY / video.videoHeight] : []; }
